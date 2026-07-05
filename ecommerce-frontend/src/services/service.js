@@ -145,6 +145,26 @@ export async function addItemToCart(productId,quantity){
     }
 }
 
+export async function getDeliveryOptions(){
+    
+    const response=await fetch(`http://localhost:3000/api/delivery-options`,{
+        method : 'GET',
+        headers : {
+            "Content-Type" : 'application/json'
+        },
+        credentials: 'include' // Include the session cookie when fetching the user's cart
+    })
+
+    const text = await response.text()
+    const data = text ? JSON.parse(text) : {}
+
+    if(!response.ok){
+        throw new Error(data.message || data.errors?.[0]?.msg || data.errors?.msg || 'Failed to fetch cart')
+    }
+
+    return data
+}
+
 const mapServerItemsToLocalItems=(user)=>{
     return{
         id : user._id,

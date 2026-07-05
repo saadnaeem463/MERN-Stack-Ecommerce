@@ -11,7 +11,13 @@ const ProductSchema = new mongoose.Schema({
   rating: {
     stars: { type: Number, default: 0 },
     stock: { type: Number, default: 0 }
-  }
+  },
+  
+      deliveryOption : {
+          type : mongoose.Schema.Types.ObjectId,
+          ref : 'DeliveryOptions',
+          default : {}
+      }
 });
 
 module.exports = mongoose.model('Product', ProductSchema);

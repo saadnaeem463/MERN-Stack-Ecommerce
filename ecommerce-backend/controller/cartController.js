@@ -8,7 +8,13 @@ exports.getCart=async (req,res)=>{
     }
 
     const cartId = req.session.user.cart
-    const cart = await Cart.findById(cartId) // Load the cart from MongoDB using the ID stored in session
+    // Populate cartItem and then populate products inside cartItem
+    const cart = await Cart.findById(cartId).populate({
+        path: 'cartItem',
+        populate: {
+            path: 'product'
+        }
+    })
 
     if (!cart) {
         return res.status(404).json({ message: 'Cart not found' })

@@ -28,9 +28,9 @@ function App() {
       <Routes>
          <Route path='/' element={<HomePage />} />
          <Route path='/product/:id' element={<ProductPage />} />
-        {/* <Route path='/checkout' element={<CheckoutPage cart={cart} fetchCart={fetchCart}/>} />
-        <Route path='/orders' element={<OrderPage cart={cart} />} />
-        <Route path='/tracking' element={<TrackingPage />} /> * */}
+         <Route path='/checkout' element={<CheckoutPage /> } />
+        {/* <Route path='/orders' element={<OrderPage cart={cart} />} />
+        <Route path='/tracking' element={<TrackingPage />} />  */}
         <Route path='/signup' element={<Signup />} />
         <Route path='/login' element={<Login />} />
         <Route path='/add-product' element={<ProductForm />} />
