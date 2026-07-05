@@ -1,4 +1,5 @@
 const Cart=require('../model/cart')
+const CartItem=require('../model/cartItem')
 
 exports.getCart=async (req,res)=>{
     // Make sure the user session exists and contains a cart reference before reading it
@@ -30,14 +31,32 @@ exports.addItem=async(req,res)=>{
         return res.status(404).json({ message: 'Cart not found' })
     }
 
-    const found = cart.product.some((itemId) => itemId.toString() === productId.toString())
+    let cartItem = null
+
+    if (cart.cartItem) {
+        cartItem = await CartItem.findById(cart.cartItem)
+    }
+
+    if (!cartItem) {
+        cartItem = new CartItem({
+            product: [],
+            quantityOrdered: 0
+        })
+        await cartItem.save()
+        cart.cartItem = cartItem._id
+    }
+
+    const found = cartItem.product.some((itemId) => itemId?.toString() === productId?.toString())
 
     if (found) {
-    cart.quantity += quantity
+        cartItem.quantityOrdered += quantity
     } else {
-    cart.product.push(productId)
-    cart.quantity += quantity
+        cartItem.product.push(productId)
+        cartItem.quantityOrdered += quantity
     }
+
+    cart.quantity += quantity
+    await cartItem.save()
     await cart.save()
 
     return res.status(200).json({ message: 'Product Added to cart', data: cart })

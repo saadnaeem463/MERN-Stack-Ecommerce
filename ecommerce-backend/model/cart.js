@@ -2,11 +2,10 @@ const  mongoose=require('mongoose')
 
 const CartSchema=new mongoose.Schema({
     
-    product : [{
+    cartItem : {
         type : mongoose.Schema.Types.ObjectId,
-        ref : 'Product',
-        default : []
-    }],
+        ref : 'CartItem'
+    },
 
     quantity : {
         type : Number,

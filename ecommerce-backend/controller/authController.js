@@ -1,4 +1,5 @@
 const User = require('../model/user')
+// const CartITem=require('../model/cartItem')
 const Cart=require('../model/cart')
 const bcrypt = require('bcrypt')
 const { check, validationResult } = require('express-validator')
