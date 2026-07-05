@@ -1,0 +1,159 @@
+export async function postRegisterUser(user) {
+    try {
+        const response = await fetch('http://localhost:3000/api/auth/signup', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include', // Send cookies so the backend can read the session
+            body: JSON.stringify(user)
+        })
+
+        const data = await response.json()
+        if (!response.ok) {
+            throw data
+        }
+
+        return data
+    } catch (error) {
+        console.error('Error registering user:', error)
+        throw error
+    }
+}
+
+export async function postLoginUser(user) {
+    try {
+        const response = await fetch('http://localhost:3000/api/auth/login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include', // Send cookies so the backend can read the session
+            body: JSON.stringify(user)
+        })
+
+        const data = await response.json()
+        if (!response.ok) {
+            throw data
+        }
+        return data
+
+    } catch (error) {
+        console.error('Error logging in user:', error)
+        throw error
+    }
+}
+
+export async function fetchProducts(){
+    const response=await fetch('http://localhost:3000/api/products',{
+        method : 'GET',
+        headers : {
+            "Content-Type"  : "application/json"
+        },
+        credentials: 'include' // Include browser cookies for session-based requests
+    })
+
+    const data=await response.json()
+    if(!response.ok){
+        throw new Error(data.errors?.[0]?.msg || 'Failed to Fetch Products')
+    }
+    
+    return data
+}
+export async function fetchCart(){
+    const response=await fetch(`http://localhost:3000/api/cart`,{
+        method : 'GET',
+        headers : {
+            "Content-Type" : 'application/json'
+        },
+        credentials: 'include' // Include the session cookie when fetching the user's cart
+    })
+
+    const text = await response.text()
+    const data = text ? JSON.parse(text) : {}
+
+    if(!response.ok){
+        throw new Error(data.message || data.errors?.[0]?.msg || data.errors?.msg || 'Failed to fetch cart')
+    }
+
+    return data
+}
+
+
+export async function postProduct(product, photos){
+
+    try{
+        const formData = new FormData()
+        formData.append('name', product.name)
+        formData.append('price', product.price)
+        formData.append('category', product.category)
+        formData.append('description', product.description)
+        formData.append('stock', product.stock)
+        
+        // Add files
+        if (photos) {
+            for (let i = 0; i < photos.length; i++) {
+                formData.append('photos', photos[i])
+            }
+        }
+
+        const response=await fetch('http://localhost:3000/api/products',{
+            method : "POST",
+            credentials: 'include', // Include the session cookie for protected requests
+            body : formData
+        })
+
+        const data=await response.json()
+        if(!response.ok){
+            throw data
+        }
+        return data
+    }catch(error){
+        console.error('Error posting product:', error)
+        throw error
+    }
+}
+
+export async function addItemToCart(productId,quantity){
+    try{
+        const response = await fetch('http://localhost:3000/api/cart', {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include',
+            body: JSON.stringify({ productId,quantity })
+        })
+
+        const text = await response.text()
+        let data = {}
+
+        try {
+            data = text ? JSON.parse(text) : {}
+        } catch {
+            throw new Error(text || 'Failed to add item to cart')
+        }
+
+        if (!response.ok) {
+            throw new Error(data.message || data.errors?.msg || 'Failed to add item to cart')
+        }
+
+        return data
+    } catch (error) {
+        console.error('Error adding item to cart:', error)
+        throw error
+    }
+}
+
+const mapServerItemsToLocalItems=(user)=>{
+    return{
+        id : user._id,
+        firstName : user.firstName,
+        lastName : user.lastName,
+        email:user.email,
+        password : user.password,
+        houseNo : user.houseNo,
+        streetNo : user.streetNo,
+        city : user.city
+    }
+}

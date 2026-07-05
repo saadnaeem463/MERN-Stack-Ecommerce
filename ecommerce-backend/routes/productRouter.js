@@ -1,0 +1,44 @@
+const express = require('express')
+const multer = require('multer')
+const productController=require('../controller/productController')
+const router = express.Router()
+
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: 'uploads/',
+    filename: (req, file, cb) => {
+      const crypto = require('crypto')
+      cb(null, crypto.randomUUID() + '_' + file.originalname)
+    },
+  }),
+  fileFilter: (req, file, cb) => {
+    if (['image/png', 'image/jpeg', 'image/jpg'].includes(file.mimetype)) {
+      cb(null, true)
+    } else {
+      cb(new Error('Only image files are allowed'))
+    }
+  },
+  limits: { files: 3 },
+})
+
+router.post('/', (req, res, next) => {
+  upload.array('photos', 3)(req, res, (err) => {
+    if (err instanceof multer.MulterError) {
+      if (err.code === 'LIMIT_FILE_COUNT') {
+        return res.status(400).json({ errors: [{ msg: 'You can upload up to 3 photos only.' }] })
+      }
+
+      return res.status(400).json({ errors: [{ msg: err.message }] })
+    }
+
+    if (err) {
+      return res.status(400).json({ errors: [{ msg: err.message }] })
+    }
+
+    next()
+  })
+}, productController.validateProduct, productController.postProduct)
+
+router.get('/', productController.getProduct)
+router.get('/:id', productController.getProductById)
+module.exports = router
