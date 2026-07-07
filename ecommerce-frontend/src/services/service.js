@@ -145,13 +145,53 @@ export async function addItemToCart(productId,quantity){
     }
 }
 
-export async function getDeliveryOptions(){
+export async function getDeliveryOptions(productId){
     
-    const response=await fetch(`http://localhost:3000/api/delivery-options`,{
+    const response=await fetch(`http://localhost:3000/api/delivery-options/${productId}`,{
         method : 'GET',
         headers : {
             "Content-Type" : 'application/json'
         },
+        credentials: 'include' // Include the session cookie when fetching the user's cart
+    })
+
+    const text = await response.text()
+    const data = text ? JSON.parse(text) : {}
+
+    if(!response.ok){
+        throw new Error(data.message || data.errors?.[0]?.msg || data.errors?.msg || 'Failed to fetch cart')
+    }
+
+    return data
+}
+
+export async function updateDeliveryOptionForProduct(productId,selectedOption){
+        const response=await fetch(`http://localhost:3000/api/delivery-options/${productId}`,{
+        method : 'POST',
+        headers : {
+            "Content-Type" : 'application/json'
+        },
+        body: JSON.stringify({selectedOption}),
+        credentials: 'include' // Include the session cookie when fetching the user's cart
+    })
+
+    const text = await response.text()
+    const data = text ? JSON.parse(text) : {}
+
+    if(!response.ok){
+        throw new Error(data.message || data.errors?.[0]?.msg || data.errors?.msg || 'Failed to fetch cart')
+    }
+
+    return data
+}
+
+export async function updateProductQuantity(productId,quantity){
+        const response=await fetch(`http://localhost:3000/api/cart/update`,{
+        method : 'PUT',
+        headers : {
+            "Content-Type" : 'application/json'
+        },
+        body: JSON.stringify({productId,quantity}),
         credentials: 'include' // Include the session cookie when fetching the user's cart
     })
 
@@ -175,5 +215,54 @@ const mapServerItemsToLocalItems=(user)=>{
         houseNo : user.houseNo,
         streetNo : user.streetNo,
         city : user.city
+    }
+}
+
+export async function fetchPaymentSummary(){
+    const response=await fetch(`http://localhost:3000/api/payment-summary`,{
+        method : 'GET',
+        headers : {
+            "Content-Type" : 'application/json'
+        },
+        credentials: 'include' // Include the session cookie when fetching the user's cart
+    })
+
+    const text = await response.text()
+    const data = text ? JSON.parse(text) : {}
+
+    if(!response.ok){
+        throw new Error(data.message || data.errors?.[0]?.msg || data.errors?.msg || 'Failed to fetch cart')
+    }
+
+    return data
+}
+
+export async function removeItemFromCart(productId){
+    try{
+        const response = await fetch(`http://localhost:3000/api/cart/${productId}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include',
+        })
+
+        const text = await response.text()
+        let data = {}
+
+        try {
+            data = text ? JSON.parse(text) : {}
+        } catch {
+            throw new Error(text || 'Failed to add item to cart')
+        }
+
+        if (!response.ok) {
+            throw new Error(data.message || data.errors?.msg || 'Failed to add item to cart')
+        }
+
+        return data
+    } catch (error) {
+        console.error('Error adding item to cart:', error)
+        throw error
     }
 }

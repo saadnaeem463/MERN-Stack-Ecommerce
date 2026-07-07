@@ -6,24 +6,24 @@ const PaymentSummary = ({ paymentSummary }) => {
         <>
           <div className="grid gap-3 text-sm text-gray-700">
             <div className="grid grid-cols-[1fr_auto]">
-              <div>Items ({paymentSummary.totalItems}):</div>
-              <div className="text-right">${(paymentSummary.productCostCents / 100).toFixed(2)}</div>
+              <div>Items ({paymentSummary.totalItems ?? 0}):</div>
+              <div className="text-right">${(paymentSummary.productCost ?? 0).toFixed(2)}</div>
             </div>
             <div className="grid grid-cols-[1fr_auto]">
               <div>Shipping &amp; handling:</div>
-              <div className="text-right">${(paymentSummary.shippingCostCents / 100).toFixed(2)}</div>
+              <div className="text-right">${(paymentSummary.shippingCost ?? 0).toFixed(2)}</div>
             </div>
             <div className="grid grid-cols-[1fr_auto] border-t border-gray-200 pt-3">
               <div>Total before tax:</div>
-              <div className="text-right">${(paymentSummary.totalCostBeforeTaxCents / 100).toFixed(2)}</div>
+              <div className="text-right">${(paymentSummary.totalCostBeforeTax ?? 0).toFixed(2)}</div>
             </div>
             <div className="grid grid-cols-[1fr_auto] text-sm">
               <div>Estimated tax (10%):</div>
-              <div className="text-right">${(paymentSummary.taxCents / 100).toFixed(2)}</div>
+              <div className="text-right">${(paymentSummary.tax ?? 0).toFixed(2)}</div>
             </div>
             <div className="grid grid-cols-[1fr_auto] text-lg font-semibold text-emerald-600 border-t border-gray-200 pt-4">
               <div>Order total:</div>
-              <div className="text-right">${(paymentSummary.totalCostCents / 100).toFixed(2)}</div>
+              <div className="text-right">${(paymentSummary.totalCostAfterTax ?? 0).toFixed(2)}</div>
             </div>
           </div>
 

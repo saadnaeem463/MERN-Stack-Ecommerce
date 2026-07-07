@@ -1,46 +1,36 @@
 import { useEffect, useState } from 'react'
 import OrderSummary from './OrderSummary'
-// import PaymentSummary from './PaymentSummary'
-import { fetchCart, getDeliveryOptions } from '@/services/service'
+import PaymentSummary from './PaymentSummary'
+import { fetchCart, fetchPaymentSummary } from '@/services/service'
 
 const CheckoutPage = () => {
-  // const [deliveryOption, setDeliveryOption] = useState([])
-  // const [paymentSummary, setPaymentSummary] = useState(null)
-  const [cart,setCart]=useState(null)
+  const [paymentSummary, setPaymentSummary] = useState(null)
+  const [cart, setCart] = useState(null)
 
-  const getCart=async()=>{
-    try{
-      const response=await fetchCart();
-      console.log('Cart fetched:', response?.data) // Debug log
+  const getCart = async () => {
+    try {
+      const response = await fetchCart()
       setCart(response?.data || {})
-    }catch(err){
-      console.log('Failed to load Cart ',err)
+    } catch (err) {
+      console.log(cart)
+      console.log('Failed to load Cart ', err)
     }
   }
-  
-  useEffect(()=>{
-    const cartCall=async()=>{
-      await getCart()
+
+  const getPaymentSummary = async () => {
+    try {
+      const response = await fetchPaymentSummary()
+      setPaymentSummary(response?.data || {})
+      console.log(paymentSummary)
+    } catch (err) {
+      console.log('Failed to load Cart ', err)
     }
+  }
 
-    cartCall()
-    
-  },[])
-
-  // useEffect(() => {
-  //   const fetchDeliveryOptions = async () => {
-  //     const response = await axios.get('/api/delivery-options?expand=estimatedDeliveryTime')
-  //     setDeliveryOption(response.data)
-  //   }
-
-  //   const fetchPaymentSummary = async () => {
-  //     const response = await axios.get('/api/payment-summary')
-  //     setPaymentSummary(response.data)
-  //   }
-
-  //   fetchDeliveryOptions()
-  //   fetchPaymentSummary()
-  // }, [cart])
+  useEffect(() => {
+    getCart()
+    getPaymentSummary()
+  }, [])
 
   return (
     <>
@@ -67,8 +57,8 @@ const CheckoutPage = () => {
         <div className="text-2xl font-bold mb-5">Review your order</div>
 
         <div className="grid gap-4 lg:grid-cols-[1fr_350px] items-start">
-          <OrderSummary cart={cart} fetchCart={getCart} />
-          {/* <PaymentSummary paymentSummary={paymentSummary} /> */}
+          <OrderSummary cart={cart} fetchCart={getCart} fetchPaymentSummary={getPaymentSummary} />
+          <PaymentSummary paymentSummary={paymentSummary} />
         </div>
       </div>
     </>

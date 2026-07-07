@@ -1,4 +1,5 @@
 const Product=require('../model/product')
+const DeliveryOptions=require('../model/deliveryOptions')
 const { check, validationResult } = require('express-validator')
 
 exports.getProduct=async (req,res)=>{
@@ -64,6 +65,9 @@ exports.postProduct=async (req,res)=>{
 
     const imagePaths = req.files.map(file => `/uploads/${file.filename}`)
 
+    const deliveryOptionn=new DeliveryOptions()
+    await deliveryOptionn.save()
+    
     const product = new Product({
         name,
         description,
@@ -75,7 +79,9 @@ exports.postProduct=async (req,res)=>{
         rating: {
             stars: 0,
             stock: Number(stock) || 0
-        }
+        },
+        deliveryOption : deliveryOptionn._id,
+        quantityOrdered : 0
     })
 
     await product.save()
