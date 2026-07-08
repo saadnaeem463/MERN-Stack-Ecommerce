@@ -1,0 +1,94 @@
+const Cart = require('../model/cart')
+const CartItem = require('../model/cartItem')
+const Order = require('../model/order')
+const User = require('../model/user')
+const DeliveryOptions = require('../data/deliveryOptions.json')
+
+exports.placeOrder = async (req, res) => {
+  try {
+    if (!req?.session?.user?._id || !req?.session?.user?.cart) {
+      return res.status(401).json({ message: 'User is not authenticated or has no cart' })
+    }
+
+    const userId = req.session.user._id
+    const cart = await Cart.findById(req.session.user.cart)
+
+    if (!cart) {
+      return res.status(404).json({ message: 'Cart not found' })
+    }
+
+    const cartItem = cart.cartItem ? await CartItem.findById(cart.cartItem).populate('products.product') : null
+    if (!cartItem || !cartItem.products.length) {
+      return res.status(400).json({ message: 'Your cart is empty' })
+    }
+
+    const user = await User.findById(userId)
+    const address = user?.address || {}
+
+    let productCost = 0
+    let shippingCost = 0
+
+    const items = cartItem.products.map((entry) => {
+      const product = entry.product || {}
+      const price = entry.price ?? product.price ?? 0
+      productCost += price * entry.quantity
+
+      const option = DeliveryOptions.find((o) => o.id === entry.deliveryOption)
+      if (option) shippingCost += option.priceCents
+
+      return {
+        product: product._id || entry.product,
+        name: product.name || 'Unknown product',
+        image: product.image || '',
+        quantity: entry.quantity,
+        price,
+        deliveryOption: entry.deliveryOption || '1',
+      }
+    })
+
+    const totalCostBeforeTax = productCost + shippingCost
+    const tax = Number((totalCostBeforeTax * 0.1).toFixed(2))
+    const totalCostAfterTax = Number((totalCostBeforeTax + tax).toFixed(2))
+
+    const order = new Order({
+      user: userId,
+      items,
+      totalItems: cart.quantity,
+      productCost,
+      shippingCost,
+      totalCostBeforeTax,
+      tax,
+      totalCostAfterTax,
+      address,
+    })
+
+    await order.save()
+
+    cart.quantity = 0
+    cartItem.products = []
+    await cartItem.save()
+    await cart.save()
+
+    return res.status(201).json({ message: 'Order placed successfully', data: order })
+  } catch (error) {
+    console.error('Error placing order:', error)
+    return res.status(500).json({ message: 'Failed to place order' })
+  }
+}
+
+exports.getOrders = async (req, res) => {
+  try {
+    if (!req?.session?.user?._id) {
+      return res.status(401).json({ message: 'User is not authenticated' })
+    }
+
+    const orders = await Order.find({ user: req.session.user._id })
+      .populate('items.product')
+      .sort({ createdAt: -1 })
+
+    return res.status(200).json({ data: orders })
+  } catch (error) {
+    console.error('Error fetching orders:', error)
+    return res.status(500).json({ message: 'Failed to fetch orders' })
+  }
+}

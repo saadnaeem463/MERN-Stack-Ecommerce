@@ -7,7 +7,7 @@ const TrackingPage = () => {
 
       <div className="mt-24 mb-24 px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto rounded-3xl border border-gray-200 bg-white p-6 shadow-sm">
-          <a href="orders" className="inline-block text-emerald-600 font-semibold hover:opacity-80 mb-6">
+          <a href="/orders" className="inline-block text-emerald-600 font-semibold hover:opacity-80 mb-6">
             View all orders
           </a>
 

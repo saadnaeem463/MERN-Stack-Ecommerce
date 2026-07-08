@@ -1,7 +1,5 @@
-import { useEffect,useState } from "react"
 import HomePage from "./pages/home/HomePage.jsx"
 import ProductPage from "./pages/home/ProductPage.jsx"
-import axios from "axios"
 import { Route,Routes } from "react-router"
 import CheckoutPage from './pages/checkout/CheckoutPage.jsx'
 import OrderPage from './pages/OrderPage.jsx'
@@ -29,8 +27,9 @@ function App() {
          <Route path='/' element={<HomePage />} />
          <Route path='/product/:id' element={<ProductPage />} />
          <Route path='/checkout' element={<CheckoutPage /> } />
-        {/* <Route path='/orders' element={<OrderPage cart={cart} />} />
-        <Route path='/tracking' element={<TrackingPage />} />  */}
+        <Route path='/orders' element={<OrderPage/>} />
+        <Route path='/order' element={<OrderPage/>} />
+        <Route path='/tracking' element={<TrackingPage />} />
         <Route path='/signup' element={<Signup />} />
         <Route path='/login' element={<Login />} />
         <Route path='/add-product' element={<ProductForm />} />

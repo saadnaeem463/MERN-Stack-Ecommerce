@@ -1,4 +1,24 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router'
+import { placeOrder } from '@/services/service'
+
 const PaymentSummary = ({ paymentSummary }) => {
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const navigate = useNavigate()
+
+  const submitOrder = async () => {
+    try {
+      setIsSubmitting(true)
+      await placeOrder()
+      navigate('/orders')
+    } catch (error) {
+      console.error('Order placement failed:', error)
+      alert(error.message || 'Unable to place order')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
   return (
     <div className="border border-gray-200 rounded-3xl bg-white p-6 shadow-sm">
       <div className="text-xl font-semibold mb-5">Payment Summary</div>
@@ -27,8 +47,13 @@ const PaymentSummary = ({ paymentSummary }) => {
             </div>
           </div>
 
-          <button className="mt-6 w-full rounded-3xl bg-emerald-600 py-3 text-sm font-semibold text-white shadow hover:bg-emerald-700">
-            Place your order
+          <button
+            type="button"
+            disabled={isSubmitting}
+            onClick={submitOrder}
+            className="mt-6 w-full rounded-3xl bg-emerald-600 py-3 text-sm font-semibold text-white shadow hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-emerald-400"
+          >
+            {isSubmitting ? 'Placing order...' : 'Place your order'}
           </button>
         </>
       )}

@@ -266,3 +266,65 @@ export async function removeItemFromCart(productId){
         throw error
     }
 }
+
+
+export async function fetchOrder(){
+    try{
+        const response = await fetch(`http://localhost:3000/api/order`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include',
+        })
+
+        const text = await response.text()
+        let data = {}
+
+        try {
+            data = text ? JSON.parse(text) : {}
+        } catch {
+            throw new Error(text || 'Failed to fetch orders')
+        }
+
+        if (!response.ok) {
+            throw new Error(data.message || data.errors?.msg || 'Failed to fetch orders')
+        }
+
+        return data
+    } catch (error) {
+        console.error('Error fetching orders:', error)
+        throw error
+    }
+}
+
+export async function placeOrder(){
+    try {
+        const response = await fetch(`http://localhost:3000/api/order`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include',
+        })
+
+        const text = await response.text()
+        let data = {}
+
+        try {
+            data = text ? JSON.parse(text) : {}
+        } catch {
+            throw new Error(text || 'Failed to place order')
+        }
+
+        if (!response.ok) {
+            throw new Error(data.message || data.errors?.msg || 'Failed to place order')
+        }
+
+        return data
+    } catch (error) {
+        console.error('Error placing order:', error)
+        throw error
+    }
+}
+

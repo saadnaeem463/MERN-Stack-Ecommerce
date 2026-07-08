@@ -55,7 +55,7 @@ exports.postSignup = async (req, res) => {
   }
 
   try {
-    const cartUser=new Cart()
+    const cartUser = new Cart()
     await cartUser.save()
     const hashedPassword = await bcrypt.hash(password, 12)
     const user = new User({
@@ -68,7 +68,7 @@ exports.postSignup = async (req, res) => {
         street: streetNo,
         city,
       },
-      cart : cartUser._id
+      cart : cartUser._id,
     })
 
     await user.save()
@@ -109,7 +109,7 @@ exports.postLogin=async (req,res)=>{
           lastName : find.lastName,
           email : find.email,
           role : find.role,
-          cart : find.cart?.toString() || null
+          cart : find.cart?.toString() || null,
         }
 
         await req.session.save()
@@ -122,7 +122,7 @@ exports.postLogin=async (req,res)=>{
         lastName: find.lastName,
         email: find.email,
         role: find.role,
-        cart:find.cart
+        cart: find.cart,
       }
 })
     }catch(errors){
