@@ -16,6 +16,9 @@ const Product = ({ product, onCartUpdated }) => {
       setTimeout(() => setShowSuccess(false), 2500)
     } catch (error) {
       console.error('Failed to add item to cart:', error)
+      if (error?.message?.includes('Authentication required')) {
+        navigate('/login')
+      }
     }
   }
 

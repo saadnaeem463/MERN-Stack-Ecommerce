@@ -28,6 +28,7 @@ import {
   Truck,
   ShieldCheck,
 } from "lucide-react"
+import { getReview, postReview } from "@/services/service"
 
 // --- Header, extract to components/site-header.jsx if you reuse it elsewhere ---
 function SiteHeader() {
@@ -64,6 +65,33 @@ const MOCK_REVIEWS = [
   { name: "Bilal H.", stars: 5, date: "1 month ago", comment: "Best purchase this year. Delivery was fast and packaging was solid." },
 ]
 
+function timeAgo(dateInput) {
+  if (!dateInput) return ""
+  const date = new Date(dateInput)
+  if (isNaN(date.getTime())) return dateInput // e.g. "Just now" from optimistic update
+
+  const seconds = Math.floor((Date.now() - date.getTime()) / 1000)
+  if (seconds < 60) return "Just now"
+
+  const minutes = Math.floor(seconds / 60)
+  if (minutes < 60) return `${minutes} minute${minutes !== 1 ? "s" : ""} ago`
+
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `${hours} hour${hours !== 1 ? "s" : ""} ago`
+
+  const days = Math.floor(hours / 24)
+  if (days < 7) return `${days} day${days !== 1 ? "s" : ""} ago`
+
+  const weeks = Math.floor(days / 7)
+  if (weeks < 4) return `${weeks} week${weeks !== 1 ? "s" : ""} ago`
+
+  const months = Math.floor(days / 30)
+  if (months < 12) return `${months} month${months !== 1 ? "s" : ""} ago`
+
+  const years = Math.floor(days / 365)
+  return `${years} year${years !== 1 ? "s" : ""} ago`
+}
+
 export default function ProductPage() {
   const { id } = useParams()
   const [product, setProduct] = useState(null)
@@ -73,12 +101,26 @@ export default function ProductPage() {
   const [showReviewForm, setShowReviewForm] = useState(false)
   const [reviewText, setReviewText] = useState("")
   const [reviewStars, setReviewStars] = useState(5)
-  const [reviews, setReviews] = useState(MOCK_REVIEWS)
+  const [reviews, setReviews] = useState([])
+  const [ratingSummary, setRatingSummary] = useState({
+    average: 0,
+    total: 0,
+    breakdown: [5, 4, 3, 2, 1].map((stars) => ({ stars, count: 0, pct: 0 })),
+  })
+
+
+  async function getProdReviews(){
+    const response=await getReview(id)
+    setReviews(Array.isArray(response?.data) ? response.data : [])
+    if (response?.summary) {
+      setRatingSummary(response.summary)
+    }
+  }
 
   useEffect(() => {
     async function fetchProduct() {
       try {
-        const res = await fetch(`http://localhost:3000/api/products/${id}`)
+        const res = await fetch(`/api/products/${id}`)
         const data = await res.json()
         setProduct(data.data)
       } catch (err) {
@@ -87,9 +129,13 @@ export default function ProductPage() {
         setLoading(false)
       }
     }
+
     if (id) {
       fetchProduct()
+      getProdReviews()
     }
+
+
   }, [id])
 
   if (loading) {
@@ -125,14 +171,7 @@ export default function ProductPage() {
     day: "numeric",
   })
 
-  // Placeholder distribution — replace with a real aggregation once you store individual reviews
-  const breakdown = [
-    { stars: 5, pct: 68 },
-    { stars: 4, pct: 20 },
-    { stars: 3, pct: 7 },
-    { stars: 2, pct: 3 },
-    { stars: 1, pct: 2 },
-  ]
+  // Real breakdown now comes from ratingSummary, populated via getProdReviews()
 
   function handleAddToCart() {
     console.log("Add to cart", product?._id, qty)
@@ -142,16 +181,24 @@ export default function ProductPage() {
     console.log("Buy now", product?._id, qty)
   }
 
-  function handleSubmitReview() {
+ async function handleSubmitReview() {
     if (!reviewText.trim()) return
-    setReviews((prev) => [
-      { name: "You", stars: reviewStars, date: "Just now", comment: reviewText.trim() },
-      ...prev,
-    ])
-    setReviewText("")
-    setReviewStars(5)
-    setShowReviewForm(false)
-    // POST to your real endpoint here, e.g. /api/products/:id/reviews
+
+    const productReview = {
+      review: reviewText,
+      stars: reviewStars
+    }
+
+    try {
+      await postReview(productReview, product._id)
+      await getProdReviews() // refresh list, average, and bars with real server data
+      setReviewText("")
+      setReviewStars(5)
+      setShowReviewForm(false)
+    } catch (error) {
+      console.error("Failed to submit review", error)
+      alert(error.message || "Failed to submit review")
+    }
   }
 
   return (
@@ -221,7 +268,7 @@ export default function ProductPage() {
             <Separator className="my-6" />
 
             <h1 className="text-2xl font-semibold">{product.name}</h1>
-            
+
             <a
               href="#reviews"
               className="mt-2 flex w-fit items-center gap-2 text-sm text-muted-foreground hover:underline"
@@ -232,14 +279,14 @@ export default function ProductPage() {
                     key={i}
                     size={15}
                     className={
-                      i < Math.round(product.rating.stars)
+                      i < Math.round(ratingSummary.average)
                         ? "fill-amber-400 text-amber-400"
                         : "text-muted-foreground"
                     }
                   />
                 ))}
               </div>
-              {product.rating.stars.toFixed(1)} · {product.rating.stock} ratings
+              {ratingSummary.average.toFixed(1)} · {ratingSummary.total} ratings
             </a>
 
             {product.description && (
@@ -322,25 +369,25 @@ export default function ProductPage() {
 
           <div className="mt-5 grid grid-cols-1 gap-8 md:grid-cols-[220px_1fr]">
             <div className="flex flex-col items-center justify-center rounded-lg bg-muted/40 p-5 text-center">
-              <p className="text-4xl font-semibold">{product.rating.stars.toFixed(1)}</p>
+              <p className="text-4xl font-semibold">{ratingSummary.average.toFixed(1)}</p>
               <div className="mt-1 flex items-center gap-0.5">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <Star
                     key={i}
                     size={16}
                     className={
-                      i < Math.round(product.rating.stars)
+                      i < Math.round(ratingSummary.average)
                         ? "fill-amber-400 text-amber-400"
                         : "text-muted-foreground"
                     }
                   />
                 ))}
               </div>
-              <p className="mt-1 text-xs text-muted-foreground">{product.rating.stock} total ratings</p>
+              <p className="mt-1 text-xs text-muted-foreground">{ratingSummary.total} total ratings</p>
             </div>
 
             <div className="flex flex-col justify-center gap-2">
-              {breakdown.map((b) => (
+              {ratingSummary.breakdown.map((b) => (
                 <div key={b.stars} className="flex items-center gap-3 text-sm">
                   <span className="w-10 shrink-0 text-muted-foreground">{b.stars} star</span>
                   <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
@@ -391,12 +438,12 @@ export default function ProductPage() {
             {reviews.map((r, i) => (
               <div key={i} className="flex gap-3">
                 <Avatar>
-                  <AvatarFallback>{r.name.slice(0, 2).toUpperCase()}</AvatarFallback>
+                  <AvatarFallback>{(r.name || "?").slice(0, 2).toUpperCase()}</AvatarFallback>
                 </Avatar>
                 <div>
                   <div className="flex items-center gap-2">
                     <p className="text-sm font-medium">{r.name}</p>
-                    <span className="text-xs text-muted-foreground">{r.date}</span>
+                    <span className="text-xs text-muted-foreground">{timeAgo(r.date)}</span>
                   </div>
                   <div className="mt-0.5 flex items-center gap-0.5">
                     {Array.from({ length: 5 }).map((_, j) => (

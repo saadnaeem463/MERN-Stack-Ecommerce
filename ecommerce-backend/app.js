@@ -10,6 +10,8 @@ const cartRouter=require('./routes/cartRouter')
 const deliveryRouter=require('./routes/deliveryRouter')
 const orderRouter=require('./routes/orderRouter')
 const paymentSummaryRouter=require('./routes/paymentSummaryRouter')
+const reviewRouter=require('./routes/reviewRouter')
+const { requireLogin } = require('./middleware/authMiddleware')
 const multer=require('multer')
 const crypto = require('crypto')
 const initializeAdmin = require('./init/adminInit')
@@ -60,17 +62,17 @@ app.use(session({
     store : store, // Save sessions in MongoDB instead of memory
     cookie: {
         httpOnly: true, // Prevent JavaScript from reading the session cookie
-        sameSite: 'lax', // Good default for local dev and normal browser navigation
-        secure: false // false is fine for localhost; true is needed for HTTPS in production
+        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+        secure: process.env.NODE_ENV === 'production'
     }
 }))
-
 app.use('/api/auth',authRouter)
 app.use('/api/products',productRouter)
-app.use('/api/cart',cartRouter)
-app.use('/api/delivery-options',deliveryRouter)
-app.use('/api/payment-summary',paymentSummaryRouter)
-app.use('/api/order',orderRouter)
+app.use('/api/cart', requireLogin, cartRouter)
+app.use('/api/delivery-options', requireLogin, deliveryRouter)
+app.use('/api/payment-summary', requireLogin, paymentSummaryRouter)
+app.use('/api/order', requireLogin, orderRouter)
+app.use('/api/review',reviewRouter)
 
 mongoose.connect(mongoDB)
 .then(async ()=>{

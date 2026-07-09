@@ -11,7 +11,12 @@ const ProductSchema = new mongoose.Schema({
   rating: {
     stars: { type: Number, default: 0 },
     stock: { type: Number, default: 0 }
-  }
+  },
+
+  reviews : [{
+    review :{type : mongoose.Schema.Types.ObjectId,ref : 'Review',required : true},
+    totalReview : {type : Number, default : 0}
+  }]
 
 });
 

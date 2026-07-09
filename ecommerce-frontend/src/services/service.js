@@ -1,6 +1,6 @@
 export async function postRegisterUser(user) {
     try {
-        const response = await fetch('http://localhost:3000/api/auth/signup', {
+        const response = await fetch('/api/auth/signup', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -23,7 +23,7 @@ export async function postRegisterUser(user) {
 
 export async function postLoginUser(user) {
     try {
-        const response = await fetch('http://localhost:3000/api/auth/login', {
+        const response = await fetch('/api/auth/login', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -45,7 +45,7 @@ export async function postLoginUser(user) {
 }
 
 export async function fetchProducts(){
-    const response=await fetch('http://localhost:3000/api/products',{
+    const response=await fetch('/api/products',{
         method : 'GET',
         headers : {
             "Content-Type"  : "application/json"
@@ -61,7 +61,7 @@ export async function fetchProducts(){
     return data
 }
 export async function fetchCart(){
-    const response=await fetch(`http://localhost:3000/api/cart`,{
+    const response=await fetch(`/api/cart`,{
         method : 'GET',
         headers : {
             "Content-Type" : 'application/json'
@@ -71,6 +71,10 @@ export async function fetchCart(){
 
     const text = await response.text()
     const data = text ? JSON.parse(text) : {}
+
+    if(response.status === 401){
+        return { data: null }
+    }
 
     if(!response.ok){
         throw new Error(data.message || data.errors?.[0]?.msg || data.errors?.msg || 'Failed to fetch cart')
@@ -97,7 +101,7 @@ export async function postProduct(product, photos){
             }
         }
 
-        const response=await fetch('http://localhost:3000/api/products',{
+        const response=await fetch('/api/products',{
             method : "POST",
             credentials: 'include', // Include the session cookie for protected requests
             body : formData
@@ -116,7 +120,7 @@ export async function postProduct(product, photos){
 
 export async function addItemToCart(productId,quantity){
     try{
-        const response = await fetch('http://localhost:3000/api/cart', {
+        const response = await fetch('/api/cart', {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json'
@@ -135,6 +139,9 @@ export async function addItemToCart(productId,quantity){
         }
 
         if (!response.ok) {
+            if (response.status === 401) {
+                throw new Error('Authentication required')
+            }
             throw new Error(data.message || data.errors?.msg || 'Failed to add item to cart')
         }
 
@@ -147,7 +154,7 @@ export async function addItemToCart(productId,quantity){
 
 export async function getDeliveryOptions(productId){
     
-    const response=await fetch(`http://localhost:3000/api/delivery-options/${productId}`,{
+    const response=await fetch(`/api/delivery-options/${productId}`,{
         method : 'GET',
         headers : {
             "Content-Type" : 'application/json'
@@ -166,7 +173,7 @@ export async function getDeliveryOptions(productId){
 }
 
 export async function updateDeliveryOptionForProduct(productId,selectedOption){
-        const response=await fetch(`http://localhost:3000/api/delivery-options/${productId}`,{
+        const response=await fetch(`/api/delivery-options/${productId}`,{
         method : 'POST',
         headers : {
             "Content-Type" : 'application/json'
@@ -186,7 +193,7 @@ export async function updateDeliveryOptionForProduct(productId,selectedOption){
 }
 
 export async function updateProductQuantity(productId,quantity){
-        const response=await fetch(`http://localhost:3000/api/cart/update`,{
+        const response=await fetch(`/api/cart/update`,{
         method : 'PUT',
         headers : {
             "Content-Type" : 'application/json'
@@ -219,7 +226,7 @@ const mapServerItemsToLocalItems=(user)=>{
 }
 
 export async function fetchPaymentSummary(){
-    const response=await fetch(`http://localhost:3000/api/payment-summary`,{
+    const response=await fetch(`/api/payment-summary`,{
         method : 'GET',
         headers : {
             "Content-Type" : 'application/json'
@@ -239,7 +246,7 @@ export async function fetchPaymentSummary(){
 
 export async function removeItemFromCart(productId){
     try{
-        const response = await fetch(`http://localhost:3000/api/cart/${productId}`, {
+        const response = await fetch(`/api/cart/${productId}`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json'
@@ -270,7 +277,7 @@ export async function removeItemFromCart(productId){
 
 export async function fetchOrder(){
     try{
-        const response = await fetch(`http://localhost:3000/api/order`, {
+        const response = await fetch(`/api/order`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json'
@@ -300,7 +307,7 @@ export async function fetchOrder(){
 
 export async function placeOrder(){
     try {
-        const response = await fetch(`http://localhost:3000/api/order`, {
+        const response = await fetch(`/api/order`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -328,3 +335,63 @@ export async function placeOrder(){
     }
 }
 
+export async function postReview(review,productId){
+    try {
+        const response = await fetch(`/api/review/${productId}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include',
+            body : JSON.stringify(review)
+        })
+
+        const text = await response.text()
+        let data = {}
+
+        try {
+            data = text ? JSON.parse(text) : {}
+        } catch {
+            throw new Error(text || 'Failed to place order')
+        }
+
+        if (!response.ok) {
+            throw new Error(data.message || data.errors?.msg || 'Failed to place order')
+        }
+
+        return data
+    } catch (error) {
+        console.error('Error placing order:', error)
+        throw error
+    }
+}
+
+export async function getReview(productId){
+    try {
+        const response = await fetch(`/api/review/${productId}`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include',
+        })
+
+        const text = await response.text()
+        let data = {}
+
+        try {
+            data = text ? JSON.parse(text) : {}
+        } catch {
+            throw new Error(text || 'Failed to place order')
+        }
+
+        if (!response.ok) {
+            throw new Error(data.message || data.errors?.msg || 'Failed to place order')
+        }
+
+        return data
+    } catch (error) {
+        console.error('Error placing order:', error)
+        throw error
+    }
+}
