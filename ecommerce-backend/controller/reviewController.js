@@ -28,7 +28,11 @@ exports.putReview = async (req, res) => {
       return res.status(404).json({ message: 'Product not found' })
     }
 
-    console.log('Product found, reviews array type:', Array.isArray(product.reviews))
+    // Prevent the same user from submitting more than one review per product.
+    const existingReview = await Review.findOne({ product: productId, user: userId })
+    if (existingReview) {
+      return res.status(409).json({ message: 'You have already reviewed this product' })
+    }
 
     const newReview = new Review({
       product: productId,
@@ -64,47 +68,62 @@ exports.putReview = async (req, res) => {
 exports.getReview = async (req, res) => {
   try {
     const productId = req.params.id
+    const userId = req?.session?.user?._id?.toString()
 
-    const userId = req?.session?.user?._id
-
-    const product = await Product.findById(productId).populate({
-      path: 'reviews.review',
-      populate: { path: 'user', select: 'firstName lastName' }
-    })
+    const product = await Product.findById(productId)
     if (!product) {
       return res.status(404).json({ message: 'Product not found' })
     }
 
-    const data = product.reviews
-      .filter(r => r.review) // guard against dangling refs
-      .map(r => ({
-        name: r.review.user
-          ? `${r.review.user.firstName} ${r.review.user.lastName || ''}`.trim()
-          : 'Anonymous',
-        stars: r.review.stars,
-        comment: r.review.review,
-        date: r.review.createdAt,
-      }))
+    // Load all reviews newest-first, and populate the author name.
+    const allReviews = await Review.find({ product: productId })
+      .populate('user', 'firstName lastName')
+      .sort({ createdAt: -1 })
 
-    const total = data.length
+    const normalized = allReviews.map((r) => ({
+      id: r._id.toString(),
+      userId: r.user?._id?.toString() || null,
+      name: r.user
+        ? `${r.user.firstName} ${r.user.lastName || ''}`.trim()
+        : 'Anonymous',
+      stars: r.stars,
+      comment: r.review,
+      date: r.createdAt,
+    }))
+
+    // If the current user already reviewed this product, keep their review separate
+    // so the frontend can render it on top and still show remaining reviews below.
+    let userReview = null
+    let otherReviews = normalized
+    if (userId) {
+      const index = normalized.findIndex((r) => r.userId === userId)
+      if (index !== -1) {
+        userReview = normalized[index]
+        otherReviews = normalized.filter((_, i) => i !== index)
+      }
+    }
+
+    const total = normalized.length
     const starCounts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 }
-    data.forEach(r => {
+    normalized.forEach((r) => {
       if (starCounts[r.stars] !== undefined) starCounts[r.stars]++
     })
 
-    const breakdown = [5, 4, 3, 2, 1].map(stars => ({
+    const breakdown = [5, 4, 3, 2, 1].map((stars) => ({
       stars,
       count: starCounts[stars],
-      pct: total > 0 ? Math.round((starCounts[stars] / total) * 100) : 0
+      pct: total > 0 ? Math.round((starCounts[stars] / total) * 100) : 0,
     }))
 
     const average = total > 0
-      ? Math.round((data.reduce((sum, r) => sum + r.stars, 0) / total) * 10) / 10
+      ? Math.round((normalized.reduce((sum, r) => sum + r.stars, 0) / total) * 10) / 10
       : 0
 
     return res.status(200).json({
-      data,
-      summary: { average, total, breakdown }
+      userReview,
+      data: otherReviews,
+      summary: { average, total, breakdown },
+      hasUserReviewed: Boolean(userReview),
     })
   } catch (error) {
     console.error('Review submission failed:', error)

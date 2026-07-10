@@ -15,6 +15,7 @@ const { requireLogin } = require('./middleware/authMiddleware')
 const multer=require('multer')
 const crypto = require('crypto')
 const initializeAdmin = require('./init/adminInit')
+const wishListRouter = require('./routes/wishListRouter')
 
 const mongoDB=process.env.MONGO_URI
 const store=new mongoDBStore({
@@ -62,8 +63,11 @@ app.use(session({
     store : store, // Save sessions in MongoDB instead of memory
     cookie: {
         httpOnly: true, // Prevent JavaScript from reading the session cookie
-        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
-        secure: process.env.NODE_ENV === 'production'
+        // In development using Vite proxy, allow the browser to send the cookie
+        // without requiring strict same-site restrictions.
+        sameSite: process.env.NODE_ENV === 'production' ? 'none' : false,
+        secure: process.env.NODE_ENV === 'production',
+        maxAge: 1000 * 60 * 60 * 24 // 1 day
     }
 }))
 app.use('/api/auth',authRouter)
@@ -73,6 +77,7 @@ app.use('/api/delivery-options', requireLogin, deliveryRouter)
 app.use('/api/payment-summary', requireLogin, paymentSummaryRouter)
 app.use('/api/order', requireLogin, orderRouter)
 app.use('/api/review',reviewRouter)
+app.use('/api/wishlist',wishListRouter)
 
 mongoose.connect(mongoDB)
 .then(async ()=>{

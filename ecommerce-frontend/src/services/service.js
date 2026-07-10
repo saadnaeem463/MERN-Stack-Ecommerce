@@ -395,3 +395,38 @@ export async function getReview(productId){
         throw error
     }
 }
+
+export async function addToWishList(productId){
+    try{
+
+    
+    const response=await fetch(`/api/wishlist/${productId}`,{
+        method : 'PUT',
+        headers : {
+            'Content-Type'  : 'application/json'
+        },
+
+        credentials : 'include'
+    })
+
+    
+    if (!response.ok) {
+        throw new Error(data.message || data.errors?.msg || 'Failed to place order')
+    }
+
+    let data ={}
+    const text=await response.text()
+
+    try {
+        data = text ? JSON.parse(text)  : {}
+
+    } catch{
+        throw new Error(text || 'Failed to place order')
+    }
+    
+        return data
+
+    }catch(error){
+        console.log('Error while adding product to wishList : ',error)
+    }
+}

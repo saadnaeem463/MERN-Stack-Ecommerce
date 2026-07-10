@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useParams } from "react-router"
 import {
   Breadcrumb,
@@ -22,48 +22,11 @@ import {
   Plus,
   Heart,
   AlertCircle,
-  ShoppingCart,
-  Search,
-  User,
   Truck,
   ShieldCheck,
 } from "lucide-react"
-import { getReview, postReview } from "@/services/service"
-
-// --- Header, extract to components/site-header.jsx if you reuse it elsewhere ---
-function SiteHeader() {
-  return (
-    <header className="sticky top-0 z-10 border-b bg-background">
-      <div className="mx-auto flex max-w-6xl items-center gap-4 px-6 py-3">
-        <span className="text-lg font-bold tracking-tight">yourstore</span>
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="Search products, brands and categories"
-            className="w-full rounded-md border bg-muted/40 py-2 pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-ring"
-          />
-        </div>
-        <Button variant="ghost" size="icon" aria-label="Account">
-          <User className="h-5 w-5" />
-        </Button>
-        <Button variant="ghost" size="icon" className="relative" aria-label="Cart">
-          <ShoppingCart className="h-5 w-5" />
-          <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] font-medium text-primary-foreground">
-            3
-          </span>
-        </Button>
-      </div>
-    </header>
-  )
-}
-
-// Placeholder until you build a real Review model + /api/products/:id/reviews endpoint
-const MOCK_REVIEWS = [
-  { name: "Ahmed R.", stars: 5, date: "2 weeks ago", comment: "Sound quality is excellent and battery easily lasts the week. Comfortable for long calls too." },
-  { name: "Sana K.", stars: 4, date: "1 month ago", comment: "Great headphones overall, noise cancellation is strong. Wish the case was a bit smaller." },
-  { name: "Bilal H.", stars: 5, date: "1 month ago", comment: "Best purchase this year. Delivery was fast and packaging was solid." },
-]
+import { Header } from "../../components/Header"
+import { addItemToCart, addToWishList, fetchCart, getReview, postReview } from "@/services/service"
 
 function timeAgo(dateInput) {
   if (!dateInput) return ""
@@ -97,11 +60,15 @@ export default function ProductPage() {
   const [product, setProduct] = useState(null)
   const [qty, setQty] = useState(1)
   const [loading, setLoading] = useState(true)
+  const [cart, setCart] = useState([])
   const [selectedImage, setSelectedImage] = useState(0)
   const [showReviewForm, setShowReviewForm] = useState(false)
   const [reviewText, setReviewText] = useState("")
   const [reviewStars, setReviewStars] = useState(5)
   const [reviews, setReviews] = useState([])
+  const [userReview, setUserReview] = useState(null)
+  const [hasUserReviewed, setHasUserReviewed] = useState(false)
+  const [reviewError, setReviewError] = useState('')
   const [ratingSummary, setRatingSummary] = useState({
     average: 0,
     total: 0,
@@ -109,13 +76,24 @@ export default function ProductPage() {
   })
 
 
-  async function getProdReviews(){
-    const response=await getReview(id)
+  const refreshCart = useCallback(async () => {
+    try {
+      const response = await fetchCart()
+      setCart(response?.data || null)
+    } catch (err) {
+      console.error("Failed to refresh cart:", err)
+    }
+  }, [])
+
+  const getProdReviews = useCallback(async () => {
+    const response = await getReview(id)
+    setUserReview(response?.userReview ?? null)
+    setHasUserReviewed(Boolean(response?.hasUserReviewed))
     setReviews(Array.isArray(response?.data) ? response.data : [])
     if (response?.summary) {
       setRatingSummary(response.summary)
     }
-  }
+  }, [id])
 
   useEffect(() => {
     async function fetchProduct() {
@@ -131,12 +109,11 @@ export default function ProductPage() {
     }
 
     if (id) {
-      fetchProduct()
-      getProdReviews()
+      void fetchProduct()
+      void getProdReviews()
+      void refreshCart()
     }
-
-
-  }, [id])
+  }, [id, getProdReviews, refreshCart])
 
   if (loading) {
     return (
@@ -173,16 +150,29 @@ export default function ProductPage() {
 
   // Real breakdown now comes from ratingSummary, populated via getProdReviews()
 
-  function handleAddToCart() {
-    console.log("Add to cart", product?._id, qty)
+  async function handleAddToCart() {
+    try {
+      await addItemToCart(product?._id, qty)
+      await refreshCart()
+      setQty(1)
+    } catch (error) {
+      console.error("Failed to add item to cart", error)
+    }
   }
 
-  function handleBuyNow() {
-    console.log("Buy now", product?._id, qty)
+  async function handleAddToWishList() {
+    const response=await addToWishList(product?._id)
+    console.log(response)
   }
 
- async function handleSubmitReview() {
+  async function handleSubmitReview() {
     if (!reviewText.trim()) return
+
+    if (hasUserReviewed) {
+      // Prevent the user from submitting a second review.
+      setReviewError('You have already reviewed this product.')
+      return
+    }
 
     const productReview = {
       review: reviewText,
@@ -195,17 +185,22 @@ export default function ProductPage() {
       setReviewText("")
       setReviewStars(5)
       setShowReviewForm(false)
+      setReviewError('')
     } catch (error) {
       console.error("Failed to submit review", error)
-      alert(error.message || "Failed to submit review")
+      const msg = error?.message || "Failed to submit review"
+      setReviewError(msg)
+      if (msg.includes('already reviewed')) {
+        setHasUserReviewed(true)
+      }
     }
   }
 
   return (
     <div className="min-h-screen bg-muted/20">
-      <SiteHeader />
+      <Header cart={cart} />
 
-      <div className="mx-auto max-w-6xl px-6 py-6">
+      <div className="mx-auto max-w-6xl px-6 py-6 pt-28">
         <Breadcrumb className="mb-4">
           <BreadcrumbList>
             <BreadcrumbItem>
@@ -353,9 +348,9 @@ export default function ProductPage() {
                 variant="secondary"
                 className="bg-amber-400 text-amber-950 hover:bg-amber-500"
                 disabled={product.stock === 0}
-                onClick={handleBuyNow}
+                onClick={handleAddToWishList}
               >
-                Buy now
+                Add To WishList
               </Button>
               <Button variant="ghost" className="gap-2">
                 <Heart size={16} /> Save for later
@@ -402,13 +397,17 @@ export default function ProductPage() {
           <Separator className="my-6" />
 
           <div className="flex items-center justify-between">
-            <p className="text-sm font-medium">{reviews.length} reviews</p>
-            <Button variant="outline" size="sm" onClick={() => setShowReviewForm((v) => !v)}>
-              Write a review
-            </Button>
+            <p className="text-sm font-medium">{reviews.length + (userReview ? 1 : 0)} reviews</p>
+            {!hasUserReviewed ? (
+              <Button variant="outline" size="sm" onClick={() => setShowReviewForm((v) => !v)}>
+                Write a review
+              </Button>
+            ) : (
+              <span className="text-sm text-muted-foreground">You have already reviewed this product.</span>
+            )}
           </div>
 
-          {showReviewForm && (
+          {showReviewForm && !hasUserReviewed && (
             <div className="mt-4 rounded-lg border p-4">
               <p className="mb-2 text-sm font-medium">Your rating</p>
               <div className="flex items-center gap-1">
@@ -427,6 +426,9 @@ export default function ProductPage() {
                 value={reviewText}
                 onChange={(e) => setReviewText(e.target.value)}
               />
+              {reviewError && (
+                <p className="mt-3 text-sm text-destructive">{reviewError}</p>
+              )}
               <div className="mt-3 flex gap-2">
                 <Button size="sm" onClick={handleSubmitReview}>Submit review</Button>
                 <Button size="sm" variant="ghost" onClick={() => setShowReviewForm(false)}>Cancel</Button>
@@ -435,8 +437,31 @@ export default function ProductPage() {
           )}
 
           <div className="mt-5 flex flex-col gap-5">
-            {reviews.map((r, i) => (
-              <div key={i} className="flex gap-3">
+            {userReview && (
+              <div className="flex gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4">
+                <Avatar>
+                  <AvatarFallback>{(userReview.name || "?").slice(0, 2).toUpperCase()}</AvatarFallback>
+                </Avatar>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-medium">{userReview.name} (You)</p>
+                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">Your review</span>
+                  </div>
+                  <div className="mt-0.5 flex items-center gap-0.5">
+                    {Array.from({ length: 5 }).map((_, j) => (
+                      <Star
+                        key={j}
+                        size={13}
+                        className={j < userReview.stars ? "fill-amber-400 text-amber-400" : "text-muted-foreground"}
+                      />
+                    ))}
+                  </div>
+                  <p className="mt-1.5 text-sm text-muted-foreground">{userReview.comment}</p>
+                </div>
+              </div>
+            )}
+            {reviews.map((r) => (
+              <div key={r.id} className="flex gap-3">
                 <Avatar>
                   <AvatarFallback>{(r.name || "?").slice(0, 2).toUpperCase()}</AvatarFallback>
                 </Avatar>

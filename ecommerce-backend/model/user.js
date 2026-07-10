@@ -18,7 +18,11 @@ const UserSchema = new mongoose.Schema({
   cart : {
     type : mongoose.Schema.Types.ObjectId,
     ref : 'Cart'
-  }
+  },
+  wishList:[{
+    type : mongoose.Schema.Types.ObjectId,
+    ref : 'Product'
+  }]
 });
 
 module.exports = mongoose.model('User', UserSchema);
