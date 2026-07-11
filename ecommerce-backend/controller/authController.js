@@ -130,6 +130,13 @@ exports.postLogin=async (req,res)=>{
     }
 }
 
+exports.getCurrentUser = (req, res) => {
+    if (!req.session.user) {
+        return res.status(401).json({ user: null })
+    }
+    return res.status(200).json({ user: req.session.user })
+}
+
 exports.logOut=(req,res)=>{
     req.session.destroy()
     res.redirect('/login')

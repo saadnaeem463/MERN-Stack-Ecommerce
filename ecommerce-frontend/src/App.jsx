@@ -7,6 +7,8 @@ import TrackingPage from './pages/TrackingPage.jsx'
 import Signup from './pages/Signup.jsx'
 import Login from "./pages/Login.jsx"
 import ProductForm from "./pages/ProductForm.jsx"
+import Conversations from './pages/Chat/Conversations.jsx'
+import ConversationPage from './pages/Chat/ConversationPage.jsx'
 
 
 function App() {
@@ -26,6 +28,8 @@ function App() {
       <Routes>
          <Route path='/' element={<HomePage />} />
          <Route path='/product/:id' element={<ProductPage />} />
+         <Route path='/conversations' element={<Conversations />} />
+         <Route path='/conversations/:id' element={<ConversationPage />} />
          <Route path='/checkout' element={<CheckoutPage /> } />
         <Route path='/orders' element={<OrderPage/>} />
         <Route path='/order' element={<OrderPage/>} />

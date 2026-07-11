@@ -52,6 +52,7 @@ exports.validateProduct=[
 
 exports.postProduct=async (req,res)=>{
     const errors=validationResult(req)
+    const seller=req?.session?.user?._id
 
     if(!errors.isEmpty()){
         return res.status(422).json({ errors: errors.array() })
@@ -69,6 +70,7 @@ exports.postProduct=async (req,res)=>{
     await deliveryOptionn.save()
     
     const product = new Product({
+        seller,
         name,
         description,
         price,

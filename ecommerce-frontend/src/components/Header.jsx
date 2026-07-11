@@ -1,16 +1,59 @@
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useLocation } from 'react-router'
+import { useEffect, useState } from 'react'
+import { socket } from '@/lib/socket'
 
 export const Header = ({ cart }) => {
   const navigate = useNavigate()
+  const location = useLocation()
   const storedUser = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('ecommerceUser') || 'null') : null
   const isUserLoggedIn = Boolean(storedUser)
   const userRole = storedUser?.role || 'user'
+
+  const [unreadCount, setUnreadCount] = useState(() => {
+    try {
+      return Number(localStorage.getItem('unreadMessages') || 0)
+    } catch {
+      return 0
+    }
+  })
 
   const totalQuantity = cart?.quantity || 0
 
   const handleLogout = () => {
     localStorage.removeItem('ecommerceUser')
     navigate('/login')
+  }
+
+  useEffect(() => {
+    if (!isUserLoggedIn) return
+
+    // Ensure socket is connected for this logged-in user
+    if (!socket.connected) socket.connect()
+
+    // When a new message arrives, increment unread unless
+    // the user is currently on the conversations page.
+    function onReceive(payload) {
+      // Ignore messages sent by the current user
+      const meId = storedUser?.user?._id || storedUser?._id
+      if (payload?.sender?._id === meId) return
+      if (location.pathname.startsWith('/conversations')) return
+      setUnreadCount((n) => {
+        const next = n + 1
+        localStorage.setItem('unreadMessages', String(next))
+        return next
+      })
+    }
+
+    socket.on('receive_message', onReceive)
+
+    return () => {
+      socket.off('receive_message', onReceive)
+    }
+  }, [isUserLoggedIn, location.pathname])
+
+  function clearUnread() {
+    setUnreadCount(0)
+    try { localStorage.removeItem('unreadMessages') } catch {}
   }
 
   return (
@@ -120,14 +163,14 @@ export const Header = ({ cart }) => {
 
           {isUserLoggedIn && (
             <>
-              {userRole === 'admin' && (
+      
                 <Link
                   to="/add-product"
                   className="rounded-lg px-3 py-2 text-sm font-semibold text-white/90 transition hover:bg-white/10 hover:text-white"
                 >
                   Add Product
                 </Link>
-              )}
+            
               <button
                 onClick={handleLogout}
                 className="rounded-lg px-3 py-2 text-sm font-semibold text-white/90 transition hover:bg-white/10 hover:text-white"
@@ -136,6 +179,22 @@ export const Header = ({ cart }) => {
                 Logout
               </button>
             </>
+          )}
+          {isUserLoggedIn && (
+            <Link
+              to="/conversations"
+              onClick={clearUnread}
+              className="relative rounded-lg px-3 py-2 text-sm font-semibold text-white/90 transition hover:bg-white/10 hover:text-white"
+            >
+              <svg className="h-6 w-6 md:h-7 md:w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
+              </svg>
+              {unreadCount > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-3 w-3 items-center justify-center">
+                  <span className="block h-3 w-3 rounded-full bg-red-500 ring-2 ring-[#084f2d]" />
+                </span>
+              )}
+            </Link>
           )}
         </nav>
       </div>

@@ -430,3 +430,30 @@ export async function addToWishList(productId){
         console.log('Error while adding product to wishList : ',error)
     }
 }
+
+    // Start a conversation about a product. Calls backend POST `/api/chat/start`
+    // with `{ productId }`. Expects JSON `{ conversation }` on success.
+    export async function startConversation(productId){
+        try{
+            const response = await fetch(`/api/chat/start`,{
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                credentials: 'include',
+                body: JSON.stringify({ productId })
+            })
+
+            const text = await response.text()
+            const data = text ? JSON.parse(text) : {}
+
+            if(!response.ok){
+                throw new Error(data.message || 'Failed to start conversation')
+            }
+
+            return data
+        }catch(error){
+            console.error('Failed to start conversation:', error)
+            throw error
+        }
+    }

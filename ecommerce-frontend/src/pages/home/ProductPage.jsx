@@ -24,9 +24,18 @@ import {
   AlertCircle,
   Truck,
   ShieldCheck,
+  MessageCircle,
 } from "lucide-react"
 import { Header } from "../../components/Header"
-import { addItemToCart, addToWishList, fetchCart, getReview, postReview } from "@/services/service"
+import {
+  addItemToCart,
+  addToWishList,
+  fetchCart,
+  getReview,
+  postReview,
+  startConversation,
+} from "@/services/service"
+import ChatWindow from "@/components/ChatWindow"
 
 function timeAgo(dateInput) {
   if (!dateInput) return ""
@@ -55,6 +64,19 @@ function timeAgo(dateInput) {
   return `${years} year${years !== 1 ? "s" : ""} ago`
 }
 
+// Same pattern your Header component uses to read the logged-in user —
+// no extra network call, no new auth mechanism, just reads the same key.
+function getStoredUser() {
+  try {
+    const raw = localStorage.getItem("ecommerceUser")
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    return parsed?.user ?? null
+  } catch {
+    return null
+  }
+}
+
 export default function ProductPage() {
   const { id } = useParams()
   const [product, setProduct] = useState(null)
@@ -74,6 +96,11 @@ export default function ProductPage() {
     total: 0,
     breakdown: [5, 4, 3, 2, 1].map((stars) => ({ stars, count: 0, pct: 0 })),
   })
+
+  // --- chat module state ---
+  const [currentUser] = useState(() => getStoredUser())
+  const [conversationId, setConversationId] = useState(null)
+  const [chatError, setChatError] = useState("")
 
 
   const refreshCart = useCallback(async () => {
@@ -193,6 +220,21 @@ export default function ProductPage() {
       if (msg.includes('already reviewed')) {
         setHasUserReviewed(true)
       }
+    }
+  }
+
+  async function handleMessageSeller() {
+    if (!currentUser) {
+      setChatError("Please log in to message the seller.")
+      return
+    }
+    try {
+      const data = await startConversation(product._id)
+      setConversationId(data.conversation._id)
+      setChatError("")
+    } catch (error) {
+      console.error("Failed to start conversation", error)
+      setChatError(error?.message || "Failed to start conversation")
     }
   }
 
@@ -355,6 +397,12 @@ export default function ProductPage() {
               <Button variant="ghost" className="gap-2">
                 <Heart size={16} /> Save for later
               </Button>
+              <Button variant="outline" className="gap-2" onClick={handleMessageSeller}>
+                <MessageCircle size={16} /> Message seller
+              </Button>
+              {chatError && (
+                <p className="text-sm text-destructive">{chatError}</p>
+              )}
             </div>
           </div>
         </div>
@@ -486,6 +534,12 @@ export default function ProductPage() {
           </div>
         </div>
       </div>
+
+      {conversationId && currentUser && (
+        <div className="fixed bottom-4 right-4 z-20">
+          <ChatWindow conversationId={conversationId} currentUserId={currentUser._id} />
+        </div>
+      )}
     </div>
   )
 }
