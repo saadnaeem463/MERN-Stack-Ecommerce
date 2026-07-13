@@ -1,5 +1,5 @@
 import { addItemToCart } from '@/services/service'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 
 const Product = ({ product, onCartUpdated }) => {
@@ -7,11 +7,33 @@ const Product = ({ product, onCartUpdated }) => {
   const [showSuccess, setShowSuccess] = useState(false)
   const navigate = useNavigate()
   const productId = product._id || product.id
+  const [thisProduct, setThisProduct] = useState(product)
+
+  useEffect(() => {
+    setThisProduct(product)
+  }, [productId])
+
+  const updatedProduct = async (id = productId) => {
+    try {
+      const response = await fetch(`/api/products/${id}`, {
+        credentials: 'include',
+      })
+      const data = await response.json()
+
+      if (response.ok) {
+        setThisProduct(data.data || data.product || data)
+      }
+    } catch (error) {
+      console.error('Failed to refresh product:', error)
+    }
+  }
 
   const addToCart = async (prod) => {
     try {
-      await addItemToCart(prod._id || prod.id, quantity)
-      await onCartUpdated()
+      const selectedQuantity = quantity
+      await addItemToCart(prod._id || prod.id, selectedQuantity)
+      await onCartUpdated?.()
+      await updatedProduct(prod._id || prod.id)
       setShowSuccess(true)
       setTimeout(() => setShowSuccess(false), 2500)
     } catch (error) {
@@ -23,10 +45,10 @@ const Product = ({ product, onCartUpdated }) => {
   }
 
   return (
-    <div className="relative flex flex-col border-b border-r border-gray-200 p-6">
+    <div className="relative flex flex-col rounded-lg border border-gray-200 bg-white p-6 shadow-md transition-shadow hover:shadow-lg">
       {/* Success Message */}
       {showSuccess && (
-        <div className="absolute top-3 left-3 right-3 z-10 flex items-center gap-2 rounded-lg bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700 shadow-lg ring-1 ring-emerald-200">
+        <div className="absolute top-3 left-3 right-3 z-10 flex items-center gap-2 rounded-lg bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700 shadow-lg ring-1 ring-emerald-200 animate-in fade-in duration-300">
           <svg className="h-5 w-5 flex-shrink-0 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
           </svg>
@@ -34,43 +56,57 @@ const Product = ({ product, onCartUpdated }) => {
         </div>
       )}
 
-      <div className="mb-5 flex h-44 items-center justify-center">
-        <img className="max-h-full max-w-full rounded-md" src={product.image} />
+      <div className="mb-6 flex h-48 items-center justify-center bg-gray-50 rounded-md">
+        <img className="max-h-full max-w-full rounded-md object-contain" src={thisProduct.image} />
       </div>
 
-      <div className="mb-1 min-h-[3rem] text-base font-semibold text-gray-900">{product.name}</div>
+      <div className="mb-2 min-h-[3rem] text-lg font-bold text-gray-900 line-clamp-2">{thisProduct.name}</div>
 
-      <div className="mb-2 flex items-center">
-        <img className="mr-1 w-24" src={`images/ratings/rating-${product.rating.stars * 10}.png`} />
-        <div className="mt-1 text-emerald-600">{product.stock}</div>
+      <div className="mb-3 flex items-center gap-2">
+        <img className="w-20" src={`images/ratings/rating-${thisProduct.rating.stars * 10}.png`} />
+        <span className="text-sm font-medium text-gray-600">({thisProduct.stock} in stock)</span>
       </div>
 
-      <div className="mb-3 font-bold text-gray-900">${(product.price).toFixed(2)}</div>
+      <div className="mb-5 text-2xl font-bold text-emerald-600">${(thisProduct.price).toFixed(2)}</div>
 
-      <div className="mb-4">
-        <select
-          value={quantity}
-          onChange={(e) => setQuantity(Number(e.target.value))}
-          className="w-full rounded-md border border-gray-300 p-2 shadow-sm"
+      {thisProduct.stock > 0 && (
+        <div className="mb-4">
+          <label className="mb-2 block text-sm font-medium text-gray-700">Quantity:</label>
+          <select
+            value={quantity}
+            onChange={(e) => setQuantity(Number(e.target.value))}
+            className="w-full rounded-md border border-gray-300 p-2.5 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+          >
+            {Array.from({ length: 10 }, (_, index) => (
+              <option key={index + 1} value={index + 1}>{index + 1}</option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      {thisProduct.stock > 0 && (
+        <button
+          className="mb-2 w-full rounded-md bg-emerald-600 py-2.5 font-semibold text-white shadow transition-all hover:bg-emerald-700 active:scale-95"
+          onClick={() => addToCart(thisProduct)}
         >
-          {Array.from({ length: 10 }, (_, index) => (
-            <option key={index + 1} value={index + 1}>{index + 1}</option>
-          ))}
-        </select>
-      </div>
+          Add to Cart
+        </button>
+      )}
+      
+      {thisProduct.stock <= 0 && (
+        <button
+          disabled
+          className="mb-2 w-full rounded-md bg-red-600 py-2.5 font-semibold text-white shadow opacity-75 cursor-not-allowed"
+        >
+          Out of Stock
+        </button>
+      )}
 
       <button
-        className="w-full rounded-md bg-emerald-600 py-2 text-white shadow hover:bg-emerald-700"
-        onClick={() => addToCart(product,quantity)}
-      >
-        Add to Cart
-      </button>
-
-      <button
-        className="mt-2 w-full rounded-md bg-slate-600 py-2 text-white shadow hover:bg-slate-700"
+        className="w-full rounded-md bg-gray-700 py-2.5 font-semibold text-white shadow transition-all hover:bg-gray-800 active:scale-95"
         onClick={() => navigate(`/product/${productId}`)}
       >
-        View Product
+        View Details
       </button>
     </div>
   )

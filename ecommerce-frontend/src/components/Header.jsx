@@ -1,6 +1,7 @@
 import { Link, useNavigate, useLocation } from 'react-router'
 import { useEffect, useState } from 'react'
 import { socket } from '@/lib/socket'
+import { AppSidebar } from './app-sidebar'
 
 export const Header = ({ cart }) => {
   const navigate = useNavigate()
@@ -16,6 +17,8 @@ export const Header = ({ cart }) => {
       return 0
     }
   })
+
+  const [sidebarOpen, setSidebarOpen] = useState(false)
 
   const totalQuantity = cart?.quantity || 0
 
@@ -59,6 +62,18 @@ export const Header = ({ cart }) => {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-[#084f2d] shadow-lg">
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 md:px-6">
+        {/* Sidebar toggle (top-left) */}
+        <button
+          onClick={() => setSidebarOpen(true)}
+          aria-label="Open sidebar"
+          className="mr-2 flex h-9 w-9 items-center justify-center rounded-md bg-white/10 text-white/95 transition hover:bg-white/20"
+          type="button"
+        >
+          <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
         {/* Logo */}
         <Link
           to="/"
@@ -198,6 +213,19 @@ export const Header = ({ cart }) => {
           )}
         </nav>
       </div>
+
+      {/* Sidebar panel + backdrop */}
+      {sidebarOpen && (
+        <div className="fixed inset-0 z-40 flex">
+          <div
+            className="absolute inset-0 bg-black/40"
+            onClick={() => setSidebarOpen(false)}
+          />
+          <div className="relative h-full w-64 bg-sidebar">
+            <AppSidebar />
+          </div>
+        </div>
+      )}
     </header>
   )
 }

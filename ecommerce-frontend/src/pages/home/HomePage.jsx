@@ -19,20 +19,20 @@ const HomePage = () => {
     }
   }
 
-  useEffect(() => {
-    const fetchHomeData = async () => {
-      try {
-        setLoading(true)
-        setError(null)
-        const response = await fetchProducts()
-        setProducts(response.data || [])
-      } catch (err) {
-        setError(err.message || 'Failed to load products')
-        setProducts([])
-      } finally {
-        setLoading(false)
-      }
+  const fetchHomeData = async () => {
+    try {
+      setLoading(true)
+      setError(null)
+      const response = await fetchProducts()
+      setProducts(response.data || [])
+    } catch (err) {
+      setError(err.message || 'Failed to load products')
+      setProducts([])
+    } finally {
+      setLoading(false)
     }
+  }
+  useEffect(() => {
 
     fetchHomeData()
     refreshCart()
@@ -45,7 +45,7 @@ const HomePage = () => {
         {loading && <p className="text-center py-8">Loading products...</p>}
         {error && <p className="text-center py-8 text-red-600">Error: {error}</p>}
         {!loading && !error && products.length === 0 && <p className="text-center py-8">No products available</p>}
-        {products.length > 0 && <ProductGrid products={products} onCartUpdated={refreshCart} />}
+        {products.length > 0 && <ProductGrid products={products}  onCartUpdated={refreshCart} />}
       </div>
     </>
   )

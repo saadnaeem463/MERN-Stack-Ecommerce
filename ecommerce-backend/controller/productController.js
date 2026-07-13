@@ -16,6 +16,8 @@ exports.getProductById=async (req,res)=>{
     try{
         const { id } = req.params
         const product = await Product.findById(id)
+        console.log(id)
+        console.log(product)
         if(!product){
             return res.status(404).json({ errors: [{ msg: 'Product not found' }] })
         }

@@ -21,6 +21,29 @@ export async function postRegisterUser(user) {
     }
 }
 
+export async function postLogoutSession(){
+        try {
+        const response = await fetch('/api/auth/logout', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include', // Send cookies so the backend can read the session
+            
+        })
+
+        const data = await response.json()
+        if (!response.ok) {
+            throw data
+        }
+
+        return data
+    } catch (error) {
+        console.error('Error registering user:', error)
+        throw error
+    }
+}
+
 export async function postLoginUser(user) {
     try {
         const response = await fetch('/api/auth/login', {

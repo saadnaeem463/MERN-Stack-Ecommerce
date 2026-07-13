@@ -53,8 +53,18 @@ exports.addItem=async(req,res)=>{
 
     const found = cartItem.products.find(p => p.product.toString() === productId.toString())
     const product=await Product.findById(productId)
+    console.log(product)
     const price=product.price
-
+    
+    const validate=product.stock-quantity
+    console.log('validate quantity : ',validate)
+    
+    if(validate<0){
+        return res.status(422).json({message : 'Product not in stock'})
+    }
+    product.stock-=quantity
+    console.log('product stock is  : ',product.stock)
+    
     if (found) {
         found.quantity += quantity
     } else {
@@ -63,8 +73,10 @@ exports.addItem=async(req,res)=>{
     }
 
     cart.quantity += quantity
+    await product.save()
     await cartItem.save()
     await cart.save()
+
 
     return res.status(200).json({ message: 'Product Added to cart', data: cart })
 }
@@ -97,13 +109,17 @@ exports.removeFromCart=async(req,res)=>{
         cart.cartItem = cartItem._id
     }
    const foundProduct = cartItem.products.find(p => p.product.toString() === productId.toString())
-
+    
     if (!foundProduct) {
         return res.status(404).json({ message: 'Product not found in cart' })
     }
+    const updateProduct=await Product.findById(foundProduct.product)
+    updateProduct.stock+=foundProduct.quantity
+
      const found = cartItem.products.filter(p => p.product.toString() !== productId.toString())
     cart.quantity-=foundProduct.quantity
     cartItem.products=found
+    await updateProduct.save()
     await cartItem.save()
     await cart.save()
      return res.status(200).json({data : found})
@@ -135,10 +151,16 @@ console.log('looking for:', productId)
         return res.status(404).json({ message: 'Product not found in cart' })
     }
 
+    const updateProduct=await Product.findById(foundProduct.product)
+    if(quantity>updateProduct.stock){
+        return res.status(422).json({message : 'Quantity exceeds the products in stocks'})
+    }
+    
+    updateProduct.stock+=foundProduct.quantity-quantity
     cart.quantity -= foundProduct.quantity
     foundProduct.quantity = quantity
     cart.quantity += foundProduct.quantity
-
+    await updateProduct.save()
     await cartItem.save()
     await cart.save()
 
