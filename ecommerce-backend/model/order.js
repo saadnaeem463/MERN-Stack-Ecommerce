@@ -6,19 +6,23 @@ const OrderSchema = new mongoose.Schema({
     ref: 'User',
     required: true,
   },
+  // Use a sub-schema for items so each item gets its own timestamps
   items: [
-    {
-      product: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Product',
-        required: true,
+    new mongoose.Schema(
+      {
+        product: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: 'Product',
+          required: true,
+        },
+        name: { type: String, required: true },
+        image: { type: String },
+        quantity: { type: Number, required: true, default: 1 },
+        price: { type: Number, required: true, default: 0 },
+        deliveryOption: { type: String, default: '1' },
       },
-      name: { type: String, required: true },
-      image: { type: String },
-      quantity: { type: Number, required: true, default: 1 },
-      price: { type: Number, required: true, default: 0 },
-      deliveryOption: { type: String, default: '1' },
-    },
+      { timestamps: true }
+    ),
   ],
   totalItems: { type: Number, required: true, default: 0 },
   productCost: { type: Number, required: true, default: 0 },

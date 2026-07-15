@@ -480,3 +480,51 @@ export async function addToWishList(productId){
             throw error
         }
     }
+
+    export async function fetchWishList(){
+        try{
+            const response = await fetch(`/api/wishlist`,{
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                credentials: 'include',
+            })
+
+            const text = await response.text()
+            const data = text ? JSON.parse(text) : {}
+
+            if(!response.ok){
+                throw new Error(data.message || 'Failed to start conversation')
+            }
+
+            return data
+        }catch(error){
+            console.error('Failed to start conversation:', error)
+            throw error
+        }
+    }
+
+    export async function removeFromWishList(productId){
+        try{
+            const response = await fetch(`/api/wishlist/${productId}`,{
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                credentials: 'include',
+            })
+
+            const text = await response.text()
+            const data = text ? JSON.parse(text) : {}
+
+            if(!response.ok){
+                throw new Error(data.message || 'Failed to start conversation')
+            }
+
+            return data
+        }catch(error){
+            console.error('Failed to start conversation:', error)
+            throw error
+        }
+    }

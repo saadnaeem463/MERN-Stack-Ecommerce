@@ -57,8 +57,8 @@ const data = {
       isActive: true,
       items: [
         {
-          title: "History",
-          url: "#",
+          title: "Wishlist",
+          url: "/wishlist",
         },
         {
           title: "Starred",

@@ -9,6 +9,7 @@ import Login from "./pages/Login.jsx"
 import ProductForm from "./pages/ProductForm.jsx"
 import Conversations from './pages/Chat/Conversations.jsx'
 import ConversationPage from './pages/Chat/ConversationPage.jsx'
+import WishList from "./pages/WishList.jsx"
 
 
 function App() {
@@ -33,10 +34,11 @@ function App() {
          <Route path='/checkout' element={<CheckoutPage /> } />
         <Route path='/orders' element={<OrderPage/>} />
         <Route path='/order' element={<OrderPage/>} />
-        <Route path='/tracking' element={<TrackingPage />} />
+        <Route path='/tracking/:id' element={<TrackingPage />} />
         <Route path='/signup' element={<Signup />} />
         <Route path='/login' element={<Login />} />
         <Route path='/add-product' element={<ProductForm />} />
+        <Route path='/wishlist' element={<WishList />} />
     </Routes>
     </>
   )

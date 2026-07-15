@@ -1,10 +1,12 @@
-import { useEffect, useState, Fragment, useRef } from 'react'
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { Header } from '../components/Header'
 import dayjs from 'dayjs'
 import { fetchOrder } from '@/services/service'
 
 const OrderPage = () => {
   const [orders, setOrders] = useState([])
+  const navigate = useNavigate()
 
   useEffect(() => {
     const getOrders = async () => {
@@ -58,6 +60,12 @@ const OrderPage = () => {
                       <div className="text-right">
                         <div className="text-sm text-gray-700">${item.price?.toFixed(2) ?? '0.00'}</div>
                         <div className="mt-2 text-sm text-gray-600">Subtotal: ${(item.price * item.quantity).toFixed(2)}</div>
+                        <button
+                          onClick={() => navigate(`/tracking/${order._id}`)}
+                          className="mt-3 inline-block rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow hover:bg-blue-700 transition-all"
+                        >
+                          Track Order
+                        </button>
                       </div>
                     </div>
                   ))}

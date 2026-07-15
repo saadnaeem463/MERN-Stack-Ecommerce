@@ -394,9 +394,6 @@ export default function ProductPage() {
               >
                 Add To WishList
               </Button>
-              <Button variant="ghost" className="gap-2">
-                <Heart size={16} /> Save for later
-              </Button>
               <Button variant="outline" className="gap-2" onClick={handleMessageSeller}>
                 <MessageCircle size={16} /> Message seller
               </Button>
