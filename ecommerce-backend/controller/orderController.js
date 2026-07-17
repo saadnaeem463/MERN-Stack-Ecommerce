@@ -3,7 +3,8 @@ const CartItem = require('../model/cartItem')
 const Order = require('../model/order')
 const User = require('../model/user')
 const DeliveryOptions = require('../data/deliveryOptions.json')
-
+const Notification=require('../model/notification')
+const { getIO } = require('../sockets/ioInstance')
 exports.placeOrder = async (req, res) => {
   try {
     if (!req?.session?.user?._id || !req?.session?.user?.cart) {
@@ -27,8 +28,10 @@ exports.placeOrder = async (req, res) => {
 
     let productCost = 0
     let shippingCost = 0
+    let seller=[]
 
     const items = cartItem.products.map((entry) => {
+      seller.push(entry.product?.seller)
       const product = entry.product || {}
       const price = entry.price ?? product.price ?? 0
       productCost += price * entry.quantity
@@ -68,7 +71,21 @@ exports.placeOrder = async (req, res) => {
       address,
     })
 
-    await order.save()
+      await order.save()
+    for (const id of seller) {
+      const not = new Notification({
+        recipient: id,
+        type: 'order_placed',
+        message: `Your Product is placed in an order of user : ${userId}`,
+        relatedOrder: order._id,
+      })
+      await not.save()
+        const io = getIO()
+      if (io) {
+        io.to(`user:${id}`).emit('new_notification', not)
+      }
+    }
+    console.log('notification sent')
 
     cart.quantity = 0
     cartItem.products = []

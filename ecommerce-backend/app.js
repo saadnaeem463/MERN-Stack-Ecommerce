@@ -19,6 +19,7 @@ const initializeAdmin = require('./init/adminInit')
 const wishListRouter = require('./routes/wishListRouter')
 const notificationRouter = require('./routes/notificationRouter')
 const { startDeliverySweep, sweepDeliveries } = require('./jobs/deliverySweep')
+const { setIO } = require('./sockets/ioInstance')
 
 const mongoDB=process.env.MONGO_URI
 const store=new mongoDBStore({
@@ -116,7 +117,7 @@ mongoose.connect(mongoDB)
     // `initChatSocket(io)` will register events like join_conversation
     // and send_message using the authenticated session user.
     initChatSocket(io)
-
+    setIO(io)
     startDeliverySweep(io)
 
     server.listen(3000, () => {

@@ -10,7 +10,7 @@ const NotificationSchema=new mongoose.Schema({
 
     type : {
         type : String,
-        enum : ['order_delivered'],
+        enum : ['order_delivered','order_placed'],
         required : true
     },
 
