@@ -528,3 +528,76 @@ export async function addToWishList(productId){
             throw error
         }
     }
+
+export async function getMyNotifications(){
+        try{
+            const response = await fetch(`/api/notifications`,{
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                credentials: 'include',
+            })
+
+            const text = await response.text()
+            const data = text ? JSON.parse(text) : {}
+
+            if(!response.ok){
+                throw new Error(data.message || 'Failed to start conversation')
+            }
+
+            return data
+        }catch(error){
+            console.error('Failed to start conversation:', error)
+            throw error
+        }
+}
+
+  export async function markNotificationRead(notificationId){
+        try{
+            const response = await fetch(`/api/notifications/${notificationId}/read`,{
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                credentials: 'include',
+            })
+
+            const text = await response.text()
+            const data = text ? JSON.parse(text) : {}
+
+            if(!response.ok){
+                throw new Error(data.message || 'Failed to mark notification read')
+            }
+
+            return data
+        }catch(error){
+            console.error('Failed to mark notification read:', error)
+            throw error
+        }
+    }
+
+    // Marks everything as read in one go — used by the "Mark all as read" button.
+    export async function markAllNotificationsRead(){
+        try{
+            const response = await fetch(`/api/notifications/read-all`,{
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                credentials: 'include',
+            })
+
+            const text = await response.text()
+            const data = text ? JSON.parse(text) : {}
+
+            if(!response.ok){
+                throw new Error(data.message || 'Failed to mark all notifications read')
+            }
+
+            return data
+        }catch(error){
+            console.error('Failed to mark all notifications read:', error)
+            throw error
+        }
+    }

@@ -20,6 +20,12 @@ const OrderSchema = new mongoose.Schema({
         quantity: { type: Number, required: true, default: 1 },
         price: { type: Number, required: true, default: 0 },
         deliveryOption: { type: String, default: '1' },
+        estimatedDeliveryDate: { type: Date },
+          status: {
+          type: String,
+          enum: ['pending','delivered'],
+          default: 'pending',
+        },
       },
       { timestamps: true }
     ),
@@ -32,14 +38,14 @@ const OrderSchema = new mongoose.Schema({
   totalCostAfterTax: { type: Number, required: true, default: 0 },
   status: {
     type: String,
-    enum: ['pending', 'processing', 'shipped', 'delivered', 'cancelled'],
+    enum: ['pending','delivered'],
     default: 'pending',
   },
   address: {
     houseNo: { type: String },
     street: { type: String },
     city: { type: String },
-  },
+  }
 }, {
   timestamps: true,
 })

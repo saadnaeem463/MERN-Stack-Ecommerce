@@ -17,6 +17,8 @@ const multer=require('multer')
 const crypto = require('crypto')
 const initializeAdmin = require('./init/adminInit')
 const wishListRouter = require('./routes/wishListRouter')
+const notificationRouter = require('./routes/notificationRouter')
+const { startDeliverySweep, sweepDeliveries } = require('./jobs/deliverySweep')
 
 const mongoDB=process.env.MONGO_URI
 const store=new mongoDBStore({
@@ -85,6 +87,7 @@ app.use('/api/order', requireLogin, orderRouter)
 app.use('/api/review',reviewRouter)
 app.use('/api/wishlist',wishListRouter)
 app.use('/api/chat', chatRouter)
+app.use('/api/notifications',notificationRouter)
 
 mongoose.connect(mongoDB)
 .then(async ()=>{
@@ -113,6 +116,8 @@ mongoose.connect(mongoDB)
     // `initChatSocket(io)` will register events like join_conversation
     // and send_message using the authenticated session user.
     initChatSocket(io)
+
+    startDeliverySweep(io)
 
     server.listen(3000, () => {
         console.log('Running at port 3000')

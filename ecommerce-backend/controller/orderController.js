@@ -36,6 +36,11 @@ exports.placeOrder = async (req, res) => {
       const option = DeliveryOptions.find((o) => o.id === entry.deliveryOption)
       if (option) shippingCost += option.priceCents
 
+      const now=new Date()
+
+      const deliveryDays=option?.deliveryDays ?? 7
+      const estimatedDeliveryDate=new Date(now.getTime()+deliveryDays * 24 * 60 * 60 * 1000)
+
       return {
         product: product._id || entry.product,
         name: product.name || 'Unknown product',
@@ -43,6 +48,7 @@ exports.placeOrder = async (req, res) => {
         quantity: entry.quantity,
         price,
         deliveryOption: entry.deliveryOption || '1',
+        estimatedDeliveryDate
       }
     })
 

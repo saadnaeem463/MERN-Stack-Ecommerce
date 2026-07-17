@@ -2,6 +2,7 @@ import { Link, useNavigate, useLocation } from 'react-router'
 import { useEffect, useState } from 'react'
 import { socket } from '@/lib/socket'
 import { AppSidebar } from './app-sidebar'
+import { NotificationBell } from './NotificationBell'
 
 export const Header = ({ cart }) => {
   const navigate = useNavigate()
@@ -194,6 +195,9 @@ export const Header = ({ cart }) => {
                 Logout
               </button>
             </>
+          )}
+          {isUserLoggedIn && (
+            <NotificationBell />
           )}
           {isUserLoggedIn && (
             <Link
