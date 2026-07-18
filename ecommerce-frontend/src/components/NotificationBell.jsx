@@ -58,7 +58,6 @@ export function NotificationBell() {
       .then((data) => {
         setNotifications(data?.notifications || [])
         setUnreadCount(data?.unreadCount || 0)
-        handleMarkAllRead()
       })
       .catch(() => {}) // fine to fail silently here — bell just stays empty
   }, [])

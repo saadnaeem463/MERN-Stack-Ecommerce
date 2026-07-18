@@ -9,6 +9,7 @@ const ProductSchema = new mongoose.Schema({
   images: { type: [String], required: true, default: [] },
   category: { type: String, required: true },
   stock: { type: Number, required: true, default: 0 },
+  quantitySold :{ type: Number, required: true, default: 0 },
   rating: {
     stars: { type: Number, default: 0 },
     stock: { type: Number, default: 0 }

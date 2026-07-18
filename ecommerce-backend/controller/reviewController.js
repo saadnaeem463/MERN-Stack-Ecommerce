@@ -1,6 +1,7 @@
 const Review = require('../model/review')
 const Product = require('../model/product')
-const {getIo}=require('../sockets/ioInstance')
+const {getIO}=require('../sockets/ioInstance')
+const Notification=require('../model/notification')
 
 exports.putReview = async (req, res) => {
   try {
@@ -53,6 +54,18 @@ exports.putReview = async (req, res) => {
 
     product.rating.stars = Math.round(avgStars * 10) / 10
     product.rating.stock = totalRatings
+
+    const notification=await Notification.create({
+      recipient : product.seller,
+      type : 'product_review',
+      message : `user: ${userId} - gave review on your product : ${product.name}`,
+
+    })
+    
+    const io=getIO()
+    if(io){
+      io.to(`user:${product.seller.toString()}`).emit('new_notification',notification)
+    }
 
     await product.save()
 

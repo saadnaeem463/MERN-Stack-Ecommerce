@@ -10,7 +10,7 @@ const NotificationSchema=new mongoose.Schema({
 
     type : {
         type : String,
-        enum : ['order_delivered','order_placed'],
+        enum : ['order_delivered','order_placed','product_review'],
         required : true
     },
 
@@ -22,6 +22,7 @@ const NotificationSchema=new mongoose.Schema({
     relatedOrder : {
         type : mongoose.Schema.Types.ObjectId,
         ref  : 'Orders',
+        required : false
     },
 
       read: {

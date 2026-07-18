@@ -10,6 +10,7 @@ import ProductForm from "./pages/ProductForm.jsx"
 import Conversations from './pages/Chat/Conversations.jsx'
 import ConversationPage from './pages/Chat/ConversationPage.jsx'
 import WishList from "./pages/WishList.jsx"
+import ProductsSold from "./pages/ProductsSold.jsx"
 
 
 
@@ -40,6 +41,7 @@ function App() {
         <Route path='/login' element={<Login />} />
         <Route path='/add-product' element={<ProductForm />} />
         <Route path='/wishlist' element={<WishList />} />
+        <Route path='/selling-products' element={<ProductsSold />} />
     </Routes>
     </>
   )

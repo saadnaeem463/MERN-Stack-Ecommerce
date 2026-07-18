@@ -128,7 +128,20 @@ const ProductForm = () => {
 
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-slate-700">Category</label>
-                    <Input name='category' placeholder="e.g. Electronics" value={category} onChange={(e) => setCategory(e.target.value)} required />
+                    <select
+                      name="category"
+                      className="w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm outline-none"
+                      value={category}
+                      onChange={(e) => setCategory(e.target.value)}
+                      required
+                    >
+                      <option value="" disabled>Select a category</option>
+                      <option value="Electronics">Electronics</option>
+                      <option value="Clothings">Clothings</option>
+                      <option value="Furniture">Furniture</option>
+                      <option value="Sports">Sports</option>
+                      <option value="Kitchen">Kitchen</option>
+                    </select>
                   </div>
                 </div>
 

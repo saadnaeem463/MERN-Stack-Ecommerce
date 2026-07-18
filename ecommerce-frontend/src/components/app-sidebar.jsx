@@ -5,17 +5,16 @@ import * as React from "react"
 import { NavMain } from "@/components/nav-main"
 import { NavProjects } from "@/components/nav-projects"
 import { NavUser } from "@/components/nav-user"
-import { TeamSwitcher } from "@/components/team-switcher"
+
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
-  SidebarHeader,
   SidebarRail,
   SidebarProvider,
 } from "@/components/ui/sidebar"
 import { TooltipProvider } from "@/components/ui/tooltip"
-import { GalleryVerticalEndIcon, AudioLinesIcon, TerminalIcon, TerminalSquareIcon, BotIcon, BookOpenIcon, Settings2Icon, FrameIcon, PieChartIcon, MapIcon } from "lucide-react"
+import { TerminalSquareIcon, BotIcon, BookOpenIcon, Settings2Icon, FrameIcon, PieChartIcon, MapIcon } from "lucide-react"
 
 // This is sample data.
 const data = {
@@ -24,142 +23,55 @@ const data = {
     email: "m@example.com",
     avatar: "/avatars/shadcn.jpg",
   },
-  teams: [
-    {
-      name: "Acme Inc",
-      logo: (
-        <GalleryVerticalEndIcon />
-      ),
-      plan: "Enterprise",
-    },
-    {
-      name: "Acme Corp.",
-      logo: (
-        <AudioLinesIcon />
-      ),
-      plan: "Startup",
-    },
-    {
-      name: "Evil Corp.",
-      logo: (
-        <TerminalIcon />
-      ),
-      plan: "Free",
-    },
-  ],
   navMain: [
     {
-      title: "Playground",
-      url: "#",
-      icon: (
-        <TerminalSquareIcon />
-      ),
-      isActive: true,
-      items: [
-        {
-          title: "Wishlist",
-          url: "/wishlist",
-        },
-        {
-          title: "Starred",
-          url: "#",
-        },
-        {
-          title: "Settings",
-          url: "#",
-        },
-      ],
-    },
-    {
-      title: "Models",
+      title: "Categories",
       url: "#",
       icon: (
         <BotIcon />
       ),
       items: [
         {
-          title: "Genesis",
-          url: "#",
+          title: "Electronics",
+          url: "/category/electronic",
         },
         {
-          title: "Explorer",
-          url: "#",
+          title: "Clothings",
+          url: "/category/clothings",
         },
         {
-          title: "Quantum",
-          url: "#",
+          title: "Furniture",
+          url: "/category/furniture",
         },
-      ],
-    },
-    {
-      title: "Documentation",
-      url: "#",
-      icon: (
-        <BookOpenIcon />
-      ),
-      items: [
-        {
-          title: "Introduction",
-          url: "#",
+          {
+          title: "Sports",
+          url: "/category/sports",
         },
-        {
-          title: "Get Started",
-          url: "#",
-        },
-        {
-          title: "Tutorials",
-          url: "#",
-        },
-        {
-          title: "Changelog",
-          url: "#",
-        },
-      ],
-    },
-    {
-      title: "Settings",
-      url: "#",
-      icon: (
-        <Settings2Icon />
-      ),
-      items: [
-        {
-          title: "General",
-          url: "#",
-        },
-        {
-          title: "Team",
-          url: "#",
-        },
-        {
-          title: "Billing",
-          url: "#",
-        },
-        {
-          title: "Limits",
-          url: "#",
-        },
+          {
+          title: "Kitchen",
+          url: "/category/kitchen",
+        }
       ],
     },
   ],
   projects: [
     {
-      name: "Design Engineering",
-      url: "#",
+        name: "Wishlist",
+        url: "/wishlist",
       icon: (
         <FrameIcon />
       ),
     },
     {
-      name: "Sales & Marketing",
-      url: "#",
+      name: "Products Sold",
+      url: "/selling-products",
       icon: (
         <PieChartIcon />
       ),
     },
     {
-      name: "Travel",
-      url: "#",
+      name: "Products Bought",
+      url: "/buying-products",
       icon: (
         <MapIcon />
       ),
@@ -174,16 +86,11 @@ export function AppSidebar({
     <SidebarProvider>
       <TooltipProvider>
         <Sidebar collapsible="icon" {...props}>
-          <SidebarHeader>
-            <TeamSwitcher teams={data.teams} />
-          </SidebarHeader>
           <SidebarContent>
             <NavMain items={data.navMain} />
             <NavProjects projects={data.projects} />
-          </SidebarContent>
-          <SidebarFooter>
             <NavUser user={data.user} />
-          </SidebarFooter>
+          </SidebarContent>
           <SidebarRail />
         </Sidebar>
       </TooltipProvider>

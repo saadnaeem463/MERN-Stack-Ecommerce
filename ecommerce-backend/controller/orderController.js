@@ -4,6 +4,7 @@ const Order = require('../model/order')
 const User = require('../model/user')
 const DeliveryOptions = require('../data/deliveryOptions.json')
 const Notification=require('../model/notification')
+const Product=require('../model/product')
 const { getIO } = require('../sockets/ioInstance')
 exports.placeOrder = async (req, res) => {
   try {
@@ -30,9 +31,16 @@ exports.placeOrder = async (req, res) => {
     let shippingCost = 0
     let seller=[]
 
-    const items = cartItem.products.map((entry) => {
+    const items =await Promise.all(cartItem.products.map(async(entry) => {
       seller.push(entry.product?.seller)
       const product = entry.product || {}
+      const findProduct=await Product.findById(product)
+
+      if(!findProduct){
+        return res.status(422).json({message : 'Product not found'})
+      }
+      findProduct.quantitySold+=entry.quantity
+      await findProduct.save()
       const price = entry.price ?? product.price ?? 0
       productCost += price * entry.quantity
 
@@ -54,6 +62,7 @@ exports.placeOrder = async (req, res) => {
         estimatedDeliveryDate
       }
     })
+  )
 
     const totalCostBeforeTax = productCost + shippingCost
     const tax = Number((totalCostBeforeTax * 0.1).toFixed(2))
@@ -108,7 +117,7 @@ exports.getOrders = async (req, res) => {
     const orders = await Order.find({ user: req.session.user._id })
       .populate('items.product')
       .sort({ createdAt: -1 })
-
+    console.log(orders)
     return res.status(200).json({ data: orders })
   } catch (error) {
     console.error('Error fetching orders:', error)
