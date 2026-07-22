@@ -33,7 +33,7 @@ const data = {
       items: [
         {
           title: "Electronics",
-          url: "/category/electronic",
+          url: "/category/electronics",
         },
         {
           title: "Clothings",
@@ -76,19 +76,45 @@ const data = {
         <MapIcon />
       ),
     },
+  ], 
+   adminOptions: [
+    {
+        name: "Users",
+        url: "/users-admin",
+      icon: (
+        <FrameIcon />
+      ),
+    },
+    {
+      name: "Orders",
+      url: "/orders",
+      icon: (
+        <MapIcon />
+      ),
+    },
   ],
 }
 
 export function AppSidebar({
   ...props
-}) {
+}
+) {
+
+  const storedUser = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('ecommerceUser') || 'null') : null
+  const isUserLoggedIn = Boolean(storedUser)
+  const userRole = storedUser?.role || 'user'
   return (
     <SidebarProvider>
       <TooltipProvider>
         <Sidebar collapsible="icon" {...props}>
           <SidebarContent>
             <NavMain items={data.navMain} />
+            {isUserLoggedIn && userRole==='admin' && 
+            <NavProjects projects={data.adminOptions} />
+            }
+            {isUserLoggedIn && userRole==='user' && 
             <NavProjects projects={data.projects} />
+            }
             <NavUser user={data.user} />
           </SidebarContent>
           <SidebarRail />

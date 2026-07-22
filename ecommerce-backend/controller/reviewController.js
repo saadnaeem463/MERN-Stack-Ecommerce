@@ -30,6 +30,10 @@ exports.putReview = async (req, res) => {
       return res.status(404).json({ message: 'Product not found' })
     }
 
+    if(product.seller.toString()===userId.toString()){
+      return res.status(442).json({ message: 'You cannot review your own product' })
+    }
+
     // Prevent the same user from submitting more than one review per product.
     const existingReview = await Review.findOne({ product: productId, user: userId })
     if (existingReview) {

@@ -1,17 +1,18 @@
 import { Header } from '@/components/Header'
-import { fetchOrder } from '@/services/service'
+import {  fetchSoldProducts } from '@/services/service'
 import React, { useEffect, useState } from 'react'
 
 const ProductsSold = () => {
 
     const [soldProducts, setSoldProducts] = useState([])
-
+    const storedUser = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('ecommerceUser') || 'null') : null
+    console.log(storedUser.role)
     useEffect(() => {
         const getProducts = async () => {
             try {
-                const response = await fetchOrder()
-                const allItems = response.data.flatMap((order) => order.items.flatMap((prod) => prod.product))
-
+                const response = await fetchSoldProducts()
+                const allItems = response.data.map((item) => item.product).filter(Boolean)
+                console.log(allItems)
                 // Dedupe by product._id, NOT by name — two different products
                 // (different variants, different sellers) can share the same
                 // name, but they can never share the same _id. Same product
@@ -24,7 +25,7 @@ const ProductsSold = () => {
                     }
                 })
                 const uniqueProducts = Array.from(uniqueProductsMap.values())
-
+                console.log(uniqueProducts)
                 setSoldProducts(uniqueProducts)
             } catch (error) {
                 console.log(error)

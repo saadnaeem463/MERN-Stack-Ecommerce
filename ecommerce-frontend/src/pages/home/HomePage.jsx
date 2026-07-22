@@ -25,6 +25,7 @@ const HomePage = () => {
       setError(null)
       const response = await fetchProducts()
       setProducts(response.data || [])
+      console.log(response.data)
     } catch (err) {
       setError(err.message || 'Failed to load products')
       setProducts([])

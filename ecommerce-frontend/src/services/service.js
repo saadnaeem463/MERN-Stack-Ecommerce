@@ -289,8 +289,7 @@ export async function removeItemFromCart(productId){
         if (!response.ok) {
             throw new Error(data.message || data.errors?.msg || 'Failed to add item to cart')
         }
-
-        return data
+        
     } catch (error) {
         console.error('Error adding item to cart:', error)
         throw error
@@ -298,9 +297,9 @@ export async function removeItemFromCart(productId){
 }
 
 
-export async function fetchOrder(){
+export async function fetchOrder(role){
     try{
-        const response = await fetch(`/api/order`, {
+        const response = await fetch(`/api/order/${role}`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json'
@@ -601,3 +600,133 @@ export async function getMyNotifications(){
             throw error
         }
     }
+
+export async function getProductsByCategory(category){
+    try{
+        const response = await fetch(`/api/products/category/${category}`, {   // ← updated path
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include',
+        })
+
+        const text = await response.text()
+        const data = text ? JSON.parse(text) : {}
+
+        if(!response.ok){
+            throw new Error(data.message || 'Failed to load products by category')
+        }
+
+        return data
+    }catch(error){
+        console.error('Failed to load products by category:', error)
+        throw error
+    }
+}
+
+export async function getUsers(){
+    try{
+        const response = await fetch(`/api/admin/users`, {   // ← updated path
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include',
+        })
+
+        const text = await response.text()
+        const data = text ? JSON.parse(text) : {}
+
+        if(!response.ok){
+            throw new Error(data.message || 'Failed to load products by category')
+        }
+
+        return data
+    }catch(error){
+        console.error('Failed to load products by category:', error)
+        throw error
+    }
+}
+
+export async function deleteUser(userId){
+    try{
+        const response = await fetch(`/api/admin/delete`, {   // ← updated path
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include',
+            body :JSON.stringify({userId})
+        })
+
+        const text = await response.text()
+        const data = text ? JSON.parse(text) : {}
+
+        if(!response.ok){
+            throw new Error(data.message || 'Failed to load products by category')
+        }
+
+        return data
+    }catch(error){
+        console.error('Failed to load products by category:', error)
+        throw error
+    }
+}
+
+export async function deleteProduct(productId){
+        try{
+        const response = await fetch(`/api/admin/delete/product/${productId}`, {   // ← updated path
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include',
+            body :JSON.stringify({productId})
+        })
+
+        const text = await response.text()
+        const data = text ? JSON.parse(text) : {}
+
+        if(!response.ok){
+            throw new Error(data.message || 'Failed to load products by category')
+        }
+
+        return data
+    }catch(error){
+        console.error('Failed to load products by category:', error)
+        throw error
+    }
+}
+
+export async function fetchProfile() {
+    const response = await fetch('/api/profile', {
+        credentials: 'include',
+    })
+    const text = await response.text()
+    const data = text ? JSON.parse(text) : {}
+    if (!response.ok) throw new Error(data.message || 'Failed to load profile')
+    return data
+}
+
+export async function updateProfile(formData) {
+    const response = await fetch('/api/profile', {
+        method: 'PUT',
+        credentials: 'include',
+        body: formData, // FormData — don't set Content-Type, the browser sets the multipart boundary
+    })
+    const text = await response.text()
+    const data = text ? JSON.parse(text) : {}
+    if (!response.ok) throw new Error(data.message || 'Failed to update profile')
+    return data
+}
+
+export async function fetchSoldProducts() {
+    const response = await fetch('/api/order/sold/products', {
+        credentials: 'include',
+    })
+    const text = await response.text()
+    const data = text ? JSON.parse(text) : {}
+    if (!response.ok) throw new Error(data.message || 'Failed to fetch sold products')
+    return data
+}

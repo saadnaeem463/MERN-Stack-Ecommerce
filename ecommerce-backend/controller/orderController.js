@@ -114,13 +114,48 @@ exports.getOrders = async (req, res) => {
       return res.status(401).json({ message: 'User is not authenticated' })
     }
 
-    const orders = await Order.find({ user: req.session.user._id })
+    const role=req.params.role
+
+    if(role!=='admin'){
+      const orders = await Order.find({ user: req.session.user._id })
+        .populate('items.product')
+        .sort({ createdAt: -1 })
+      return res.status(200).json({ data: orders })
+    }
+
+      const orders = await Order.find()
       .populate('items.product')
       .sort({ createdAt: -1 })
-    console.log(orders)
-    return res.status(200).json({ data: orders })
+      return res.status(200).json({ data: orders })
+    
+
   } catch (error) {
     console.error('Error fetching orders:', error)
     return res.status(500).json({ message: 'Failed to fetch orders' })
+  }
+}
+
+exports.getSoldProducts = async (req, res) => {
+  try {
+    if (!req?.session?.user?._id) {
+      return res.status(401).json({ message: 'User is not authenticated' })
+    }
+
+    const sellerId = req.session.user._id
+
+    const orders = await Order.find()
+      .populate('items.product')
+      .sort({ createdAt: -1 })
+
+    const soldItems = orders.flatMap((order) =>
+      order.items.filter((item) => item.product?.seller?.toString() === sellerId.toString())
+    )
+
+    console.log(soldItems)
+
+    return res.status(200).json({ data: soldItems })
+  } catch (error) {
+    console.error('Error fetching sold products:', error)
+    return res.status(500).json({ message: 'Failed to fetch sold products' })
   }
 }

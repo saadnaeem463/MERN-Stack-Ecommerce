@@ -18,6 +18,8 @@ const crypto = require('crypto')
 const initializeAdmin = require('./init/adminInit')
 const wishListRouter = require('./routes/wishListRouter')
 const notificationRouter = require('./routes/notificationRouter')
+const adminRouter=require('./routes/adminRouter')
+const userProfileRouter=require('./routes/userProfileRouter')
 const { startDeliverySweep, sweepDeliveries } = require('./jobs/deliverySweep')
 const { setIO } = require('./sockets/ioInstance')
 
@@ -89,6 +91,8 @@ app.use('/api/review',reviewRouter)
 app.use('/api/wishlist',wishListRouter)
 app.use('/api/chat', chatRouter)
 app.use('/api/notifications',notificationRouter)
+app.use('/api/admin',adminRouter)
+app.use('/api/profile',userProfileRouter)
 
 mongoose.connect(mongoDB)
 .then(async ()=>{

@@ -1,13 +1,19 @@
-import { addItemToCart } from '@/services/service'
+import { addItemToCart, deleteProduct } from '@/services/service'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { Trash2 } from 'lucide-react'
 
-const Product = ({ product, onCartUpdated }) => {
+const Product = ({ product, onCartUpdated, onDeleted }) => {
   const [quantity, setQuantity] = useState(1)
   const [showSuccess, setShowSuccess] = useState(false)
+  const [isDeleted, setIsDeleted] = useState(false)
   const navigate = useNavigate()
   const productId = product._id || product.id
   const [thisProduct, setThisProduct] = useState(product)
+  const [errorMessage, setErrorMessage] = useState('') // new
+
+  const storedUser = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('ecommerceUser') || 'null') : null
+  const isAdmin = storedUser?.role === 'admin'
 
   useEffect(() => {
     setThisProduct(product)
@@ -40,9 +46,28 @@ const Product = ({ product, onCartUpdated }) => {
       console.error('Failed to add item to cart:', error)
       if (error?.message?.includes('Authentication required')) {
         navigate('/login')
+        return
       }
+      setErrorMessage(error?.message || 'Failed to add item to cart')
+      setTimeout(() => setErrorMessage(''), 3000)
     }
   }
+
+  const handleDeleteProduct = async () => {
+    if (!window.confirm(`Delete "${thisProduct.name}"? This can't be undone.`)) return
+
+    try {
+      await deleteProduct(productId)
+      setIsDeleted(true)
+      onDeleted?.(productId)
+    } catch (error) {
+      console.error('Failed to delete product:', error)
+      setErrorMessage(error?.message || 'Failed to delete product')
+      setTimeout(() => setErrorMessage(''), 3000)
+    }
+  }
+
+  if (isDeleted) return null
 
   return (
     <div className="relative flex flex-col rounded-lg border border-gray-200 bg-white p-6 shadow-md transition-shadow hover:shadow-lg">
@@ -53,6 +78,16 @@ const Product = ({ product, onCartUpdated }) => {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
           </svg>
           Added to cart
+        </div>
+      )}
+
+      {/* Error Message */}
+      {errorMessage && (
+        <div className="absolute top-3 left-3 right-3 z-10 flex items-center gap-2 rounded-lg bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 shadow-lg ring-1 ring-red-200 animate-in fade-in duration-300">
+          <svg className="h-5 w-5 flex-shrink-0 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+          </svg>
+          {errorMessage}
         </div>
       )}
 
@@ -108,6 +143,15 @@ const Product = ({ product, onCartUpdated }) => {
       >
         View Details
       </button>
+
+      {isAdmin && (
+        <button
+          className="mt-2 flex w-full items-center justify-center gap-2 rounded-md border border-red-600 py-2.5 font-semibold text-red-600 shadow-sm transition-all hover:bg-red-50 active:scale-95"
+          onClick={handleDeleteProduct}
+        >
+          <Trash2 size={16} /> Delete Product
+        </button>
+      )}
     </div>
   )
 }

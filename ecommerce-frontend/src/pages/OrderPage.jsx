@@ -7,11 +7,13 @@ import { fetchOrder } from '@/services/service'
 const OrderPage = () => {
   const [orders, setOrders] = useState([])
   const navigate = useNavigate()
+    const storedUser = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('ecommerceUser') || 'null') : null
+    console.log(storedUser.role)
 
   useEffect(() => {
     const getOrders = async () => {
       try {
-        const response = await fetchOrder()
+        const response = await fetchOrder(storedUser.role)
         setOrders(Array.isArray(response?.data) ? response.data : [])
       } catch (error) {
         console.error('Failed to fetch orders:', error)

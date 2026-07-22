@@ -32,6 +32,7 @@ exports.addItem=async(req,res)=>{
     const quantity = Number(req.body.quantity) || 1
     const cartId = req.session.user.cart
     const cart = await Cart.findById(cartId)
+    const userId=req.session.user?._id
 
     if (!cart) {
         return res.status(404).json({ message: 'Cart not found' })
@@ -53,6 +54,11 @@ exports.addItem=async(req,res)=>{
 
     const found = cartItem.products.find(p => p.product.toString() === productId.toString())
     const product=await Product.findById(productId)
+    console.log(product.seller)
+    console.log(userId)
+    if(product.seller.toString()===userId.toString()){
+        return res.status(422).json({message : 'cannot buy your own products'})
+    }
     console.log(product)
     const price=product.price
     

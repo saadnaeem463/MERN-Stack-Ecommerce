@@ -40,5 +40,6 @@ router.post('/', (req, res, next) => {
 }, productController.validateProduct, productController.postProduct)
 
 router.get('/', productController.getProduct)
+router.get('/category/:cat', productController.getProductByCategory)
 router.get('/:id', productController.getProductById)
 module.exports = router

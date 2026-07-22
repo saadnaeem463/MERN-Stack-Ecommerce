@@ -6,13 +6,14 @@ import { fetchOrder } from '@/services/service'
 const TrackingPage = () => {
   const [order, setOrder] = useState(null)
   const { id } = useParams()
-
+    const storedUser = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('ecommerceUser') || 'null') : null
+    console.log(storedUser.role)
   useEffect(() => {
     const getOrder = async () => {
       try {
         if (!id) return
 
-        const response = await fetchOrder()
+        const response = await fetchOrder(storedUser.role)
         const orders = Array.isArray(response?.data) ? response.data : []
         const foundOrder = orders.find((entry) => entry._id === id) || null
 

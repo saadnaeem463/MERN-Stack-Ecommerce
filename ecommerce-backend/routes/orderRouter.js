@@ -3,6 +3,6 @@ const orderController = require('../controller/orderController')
 const orderRouter = express.Router()
 
 orderRouter.post('/', orderController.placeOrder)
-orderRouter.get('/', orderController.getOrders)
-
+orderRouter.get('/:role', orderController.getOrders)
+orderRouter.get('/sold/products', orderController.getSoldProducts)
 module.exports = orderRouter

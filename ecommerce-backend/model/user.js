@@ -10,6 +10,7 @@ const UserSchema = new mongoose.Schema({
     street:  { type: String, required: true },
     city:    { type: String, required: true },
   },
+  image: { type: String, required: false },
   role : {
     type : String,
     enum : ['user','admin'],
