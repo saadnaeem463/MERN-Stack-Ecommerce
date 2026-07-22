@@ -43,6 +43,7 @@ function App() {
         <Route path='/signup' element={<Signup />} />
         <Route path='/login' element={<Login />} />
         <Route path='/add-product' element={<ProductForm />} />
+        <Route path='/edit/:id' element={<ProductForm />} />
         <Route path='/wishlist' element={<WishList />} />
         <Route path='/selling-products' element={<ProductsSold />} />
         <Route path='/category/:cat' element={<CategoryPage />} />

@@ -8,58 +8,109 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { postProduct } from '@/services/service'
-import { useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { postProduct, updateProduct } from '@/services/service'
+import { X } from 'lucide-react'
+import { useRef, useState, useEffect } from 'react'
+import { useNavigate, useParams } from 'react-router'
 
 const ProductForm = () => {
+  const { id } = useParams()
+  const isEditing = Boolean(id)
 
-  const[name,setName]=useState('')
-  const[price,setPrice]=useState(0)
-  const[category,setCategory]=useState('')
-  const[quantity,setQuantity]=useState(0)
-  const[description,setDescription]=useState('')
-  const[stock,setStock]=useState(0)
-  const[photos,setPhotos]=useState(null)
-  const[error,setError]=useState([])
+  const [name, setName] = useState('')
+  const [price, setPrice] = useState(0)
+  const [category, setCategory] = useState('')
+  const [description, setDescription] = useState('')
+  const [stock, setStock] = useState(0)
+  const [photos, setPhotos] = useState(null)
+  const [existingImages, setExistingImages] = useState([]) // image paths already saved on the product
+  const [error, setError] = useState([])
+  const [isLoading, setIsLoading] = useState(isEditing)
   const fileInputRef = useRef(null)
-  const navigate=useNavigate()
+  const navigate = useNavigate()
 
-  const handleSubmit= async(e)=>{
-      e.preventDefault()
+  useEffect(() => {
+    if (!isEditing) return
 
-      const product= {
-        name,
-        price,
-        category,
-        quantity,
-        description,
-        stock
+    async function fetchProduct() {
+      try {
+        const res = await fetch(`/api/products/${id}`)
+        const data = await res.json()
+        const prod = data.data
+
+        setName(prod.name || '')
+        setPrice(prod.price ?? 0)
+        setCategory(prod.category || '')
+        setDescription(prod.description || '')
+        setStock(prod.stock ?? 0)
+        setExistingImages(prod.images || [])
+      } catch (err) {
+        console.error('Failed to load product', err)
+        setError([{ msg: 'Failed to load product details' }])
+      } finally {
+        setIsLoading(false)
       }
-      try{
-        const response=await postProduct(product, photos)
-        setCategory('')
-        setDescription('')
-        setName('')
-        setPrice(0)
-        setQuantity(0)
-        setStock(0)
-        setPhotos(null)
-        setError([])
-        if (fileInputRef.current) {
-          fileInputRef.current.value = ''
-        }
-        // navigate('/')
-      }catch(error){
-        if(Array.isArray(error.errors)){
-          setError(error.errors)
-        } else if (error.message) {
-          setError([{ msg: error.message }])
-        } else {
-          setError([{ msg: 'Signup failed. Please try again.' }])
-        }
-      }
+    }
+
+    fetchProduct()
+  }, [id, isEditing])
+
+  const handleRemoveExistingImage = (imagePath) => {
+    setExistingImages((prev) => prev.filter((img) => img !== imagePath))
   }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+
+    const product = {
+      name,
+      price,
+      category,
+      description,
+      stock,
+    }
+
+    try {
+      if (isEditing) {
+        // remaining existing images the user didn't remove, plus any new uploads
+        await updateProduct(id, product, photos, existingImages)
+        navigate(`/product/${id}`)
+        return
+      }
+
+      await postProduct(product, photos)
+      setCategory('')
+      setDescription('')
+      setName('')
+      setPrice(0)
+      setStock(0)
+      setPhotos(null)
+      setError([])
+      if (fileInputRef.current) {
+        fileInputRef.current.value = ''
+      }
+    } catch (error) {
+      if (Array.isArray(error.errors)) {
+        setError(error.errors)
+      } else if (error.message) {
+        setError([{ msg: error.message }])
+      } else {
+        setError([{ msg: isEditing ? 'Failed to update product.' : 'Failed to create product.' }])
+      }
+    }
+  }
+
+  if (isLoading) {
+    return (
+      <>
+        <Header cart={[]} />
+        <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-24">
+          <p className="text-sm text-slate-600">Loading product...</p>
+        </main>
+      </>
+    )
+  }
+
   return (
     <>
       <Header cart={[]} />
@@ -78,9 +129,13 @@ const ProductForm = () => {
         </div>
         <div className="mx-auto max-w-3xl">
           <div className="mb-6 text-center">
-            <h1 className="text-3xl font-semibold text-slate-900">Add a New Product</h1>
+            <h1 className="text-3xl font-semibold text-slate-900">
+              {isEditing ? 'Edit Product' : 'Add a New Product'}
+            </h1>
             <p className="mt-2 text-sm text-slate-600">
-              Create a product entry with all the details needed for your storefront.
+              {isEditing
+                ? 'Update the details below and save your changes.'
+                : 'Create a product entry with all the details needed for your storefront.'}
             </p>
           </div>
 
@@ -88,7 +143,9 @@ const ProductForm = () => {
             <CardHeader className="border-b border-slate-100 px-6 py-5">
               <CardTitle className="text-xl">Product Details</CardTitle>
               <CardDescription>
-                Fill out the required information below to publish a new item.
+                {isEditing
+                  ? 'Update any fields you want to change, then save.'
+                  : 'Fill out the required information below to publish a new item.'}
               </CardDescription>
             </CardHeader>
             <CardContent className="px-6 py-6">
@@ -118,12 +175,19 @@ const ProductForm = () => {
 
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
-                    <label className="text-sm font-medium text-slate-700">Photos</label>
-                    <Input ref={fileInputRef} type='file' name='photos'
-                    multiple
-                    accept="image/jpeg, image/png , image/jpg"
-                    onChange={(e) => setPhotos(e.target.files)}
-                    required />
+                    <label className="text-sm font-medium text-slate-700">
+                      {isEditing ? 'Add More Photos' : 'Photos'}
+                      {isEditing && <span className="ml-1 font-normal text-slate-400">(optional)</span>}
+                    </label>
+                    <Input
+                      ref={fileInputRef}
+                      type='file'
+                      name='photos'
+                      multiple
+                      accept="image/jpeg, image/png, image/jpg"
+                      onChange={(e) => setPhotos(e.target.files)}
+                      required={!isEditing && existingImages.length === 0}
+                    />
                   </div>
 
                   <div className="space-y-2">
@@ -145,13 +209,44 @@ const ProductForm = () => {
                   </div>
                 </div>
 
+                {isEditing && existingImages.length > 0 && (
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-slate-700">Current Photos</label>
+                    <p className="text-xs text-slate-500">Click the X to remove a photo. Removed photos are deleted when you save.</p>
+                    <div className="flex flex-wrap gap-3">
+                      {existingImages.map((imagePath) => (
+                        <div key={imagePath} className="group relative h-24 w-24 shrink-0">
+                          <img
+                            src={imagePath}
+                            alt="Product"
+                            className="h-24 w-24 rounded-lg border border-slate-200 object-cover"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveExistingImage(imagePath)}
+                            className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-red-600 text-white shadow hover:bg-red-700"
+                            aria-label="Remove photo"
+                          >
+                            <X size={14} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                    {existingImages.length === 0 && (
+                      <p className="text-xs font-medium text-amber-600">
+                        All existing photos removed — add at least one new photo above.
+                      </p>
+                    )}
+                  </div>
+                )}
+
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-slate-700">Stock</label>
                   <Input name='quantity' type="number" placeholder="Enter stock quantity" value={stock} onChange={(e) => setStock(parseInt(e.target.value))} required />
                 </div>
 
                 <Button type="submit" className="w-full">
-                  Save Product
+                  {isEditing ? 'Save Changes' : 'Save Product'}
                 </Button>
               </form>
             </CardContent>

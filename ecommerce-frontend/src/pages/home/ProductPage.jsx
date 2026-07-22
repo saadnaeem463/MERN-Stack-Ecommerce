@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import { useParams } from "react-router"
+import { useNavigate, useParams } from "react-router"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -78,6 +78,7 @@ function getStoredUser() {
 }
 
 export default function ProductPage() {
+  const navigate=useNavigate()
   const { id } = useParams()
   const [product, setProduct] = useState(null)
   const [qty, setQty] = useState(1)
@@ -99,6 +100,7 @@ export default function ProductPage() {
 
   // --- chat module state ---
   const [currentUser] = useState(() => getStoredUser())
+  console.log(currentUser)
   const [conversationId, setConversationId] = useState(null)
   const [chatError, setChatError] = useState("")
 
@@ -221,6 +223,10 @@ export default function ProductPage() {
         setHasUserReviewed(true)
       }
     }
+  }
+
+  async function handleEdit(){
+    navigate(`/edit/${product._id}`)
   }
 
   async function handleMessageSeller() {
@@ -382,25 +388,42 @@ export default function ProductPage() {
               </div>
             </div>
 
-            <div className="mt-5 flex flex-col gap-2">
-              <Button disabled={product.stock === 0} onClick={handleAddToCart}>
-                {product.stock === 0 ? "Out of stock" : "Add to cart"}
-              </Button>
-              <Button
-                variant="secondary"
-                className="bg-amber-400 text-amber-950 hover:bg-amber-500"
-                disabled={product.stock === 0}
-                onClick={handleAddToWishList}
-              >
-                Add To WishList
-              </Button>
-              <Button variant="outline" className="gap-2" onClick={handleMessageSeller}>
-                <MessageCircle size={16} /> Message seller
+              {product.seller===currentUser._id &&  
+              <>
+              <Button variant="outline" className="gap-2" onClick={handleEdit}>
+                <MessageCircle size={16} /> Edit Product
               </Button>
               {chatError && (
                 <p className="text-sm text-destructive">{chatError}</p>
-              )}
-            </div>
+              )} 
+              </>
+              }
+
+              {product.seller!==currentUser._id &&  
+              <>
+              <div className="mt-5 flex flex-col gap-2">
+                <Button disabled={product.stock === 0} onClick={handleAddToCart}>
+                  {product.stock === 0 ? "Out of stock" : "Add to cart"}
+                </Button>
+                <Button
+                  variant="secondary"
+                  className="bg-amber-400 text-amber-950 hover:bg-amber-500"
+                  disabled={product.stock === 0}
+                  onClick={handleAddToWishList}
+                >
+                  Add To WishList
+                </Button>
+                
+                <Button variant="outline" className="gap-2" onClick={handleMessageSeller}>
+                  <MessageCircle size={16} /> Message seller
+                </Button>
+                {chatError && (
+                  <p className="text-sm text-destructive">{chatError}</p>
+                )}
+              </div>
+              
+              </>
+              }
           </div>
         </div>
 
@@ -440,7 +463,10 @@ export default function ProductPage() {
           </div>
 
           <Separator className="my-6" />
-
+          
+          {currentUser._id!==product.seller &&   
+            <>
+            
           <div className="flex items-center justify-between">
             <p className="text-sm font-medium">{reviews.length + (userReview ? 1 : 0)} reviews</p>
             {!hasUserReviewed ? (
@@ -480,6 +506,8 @@ export default function ProductPage() {
               </div>
             </div>
           )}
+            </>
+          }
 
           <div className="mt-5 flex flex-col gap-5">
             {userReview && (

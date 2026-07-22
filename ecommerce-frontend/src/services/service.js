@@ -730,3 +730,25 @@ export async function fetchSoldProducts() {
     if (!response.ok) throw new Error(data.message || 'Failed to fetch sold products')
     return data
 }
+
+export async function updateProduct(id, product, photos, existingImages) {
+    const formData = new FormData()
+    Object.entries(product).forEach(([key, value]) => formData.append(key, value))
+
+    // paths of existing images the user chose to KEEP
+    existingImages.forEach((imagePath) => formData.append('existingImages', imagePath))
+
+    if (photos) {
+        Array.from(photos).forEach((file) => formData.append('images', file))
+    }
+
+    const response = await fetch(`/api/products/edit/${id}`, {
+        method: 'PUT',
+        credentials: 'include',
+        body: formData,
+    })
+    const text = await response.text()
+    const data = text ? JSON.parse(text) : {}
+    if (!response.ok) throw new Error(data.message || 'Failed to update product')
+    return data
+}

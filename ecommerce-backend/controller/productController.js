@@ -1,8 +1,9 @@
-const Product=require('../model/product')
-const DeliveryOptions=require('../model/deliveryOptions')
+const Product = require('../model/product')
+const DeliveryOptions = require('../model/deliveryOptions')
 const { check, validationResult } = require('express-validator')
-const User = require("../model/user");
-const fs=require('fs/promises')
+const User = require("../model/user")
+const fs = require('fs/promises')
+const path = require('path')
 
 const deleteFiles = async (filePaths = []) => {
   await Promise.all(
@@ -19,75 +20,73 @@ const deleteFiles = async (filePaths = []) => {
   )
 }
 
-exports.getProduct=async (req,res)=>{
-    try{
-        const products=await Product.find()
+exports.getProduct = async (req, res) => {
+    try {
+        const products = await Product.find()
         return res.status(200).json({ data: products })
-    }catch(error){
+    } catch (error) {
         console.log('Error While fetching products:', error)
         return res.status(500).json({ errors: [{ msg: 'Failed to fetch products' }] })
     }
 }
 
-exports.getProductById=async (req,res)=>{
-    try{
+exports.getProductById = async (req, res) => {
+    try {
         const { id } = req.params
         const product = await Product.findById(id)
-        console.log(id)
-        console.log(product)
-        if(!product){
+        if (!product) {
             return res.status(404).json({ errors: [{ msg: 'Product not found' }] })
         }
         return res.status(200).json({ data: product })
-    }catch(error){
+    } catch (error) {
         console.log('Error While fetching product by id:', error)
         return res.status(500).json({ errors: [{ msg: 'Failed to fetch product' }] })
     }
 }
 
-exports.validateProduct=[
+exports.validateProduct = [
     check('name')
-    .trim()
-    .isLength({ min: 2 })
-    .withMessage('Name should be at least 2 characters long')
-    .matches(/^[A-Za-z\s]+$/)
-    .withMessage('First name should contain only letters and spaces'),
+        .trim()
+        .isLength({ min: 2 })
+        .withMessage('Name should be at least 2 characters long')
+        .matches(/^[A-Za-z\s]+$/)
+        .withMessage('First name should contain only letters and spaces'),
 
     check('price')
-    .isNumeric()
-    .withMessage('Only Numeric values allowed for Price'),
-    
-    check('stock')
-    .isInt()
-    .withMessage('Only Int values allowed for stocks'),
+        .isNumeric()
+        .withMessage('Only Numeric values allowed for Price'),
 
-   check('category')
-  .isString()
-  .trim()
-  .notEmpty()
-  .matches(/^[A-Za-z\s]+$/)
-  .withMessage('Category must contain only letters and spaces')
+    check('stock')
+        .isInt()
+        .withMessage('Only Int values allowed for stocks'),
+
+    check('category')
+        .isString()
+        .trim()
+        .notEmpty()
+        .matches(/^[A-Za-z\s]+$/)
+        .withMessage('Category must contain only letters and spaces')
 ]
 
-exports.postProduct=async (req,res)=>{
-    const errors=validationResult(req)
-    const seller=req?.session?.user?._id
+exports.postProduct = async (req, res) => {
+    const errors = validationResult(req)
+    const seller = req?.session?.user?._id
 
-    if(!errors.isEmpty()){
+    if (!errors.isEmpty()) {
         return res.status(422).json({ errors: errors.array() })
     }
 
     const { name, description, price, category, stock } = req.body
 
-    if(!req.files || req.files.length === 0){
+    if (!req.files || req.files.length === 0) {
         return res.status(409).json({ errors: [{ msg: 'Images Not Provided' }] })
     }
 
     const imagePaths = req.files.map(file => `/uploads/${file.filename}`)
 
-    const deliveryOptionn=new DeliveryOptions()
+    const deliveryOptionn = new DeliveryOptions()
     await deliveryOptionn.save()
-    
+
     const product = new Product({
         seller,
         name,
@@ -101,8 +100,8 @@ exports.postProduct=async (req,res)=>{
             stars: 0,
             stock: Number(stock) || 0
         },
-        deliveryOption : deliveryOptionn._id,
-        quantityOrdered : 0
+        deliveryOption: deliveryOptionn._id,
+        quantityOrdered: 0
     })
 
     await product.save()
@@ -110,76 +109,84 @@ exports.postProduct=async (req,res)=>{
     return res.status(201).json({ message: 'Product uploaded successfully', product })
 }
 
-exports.getProductByCategory=async (req,res)=>{
-    try{
-        const cat=req.params.cat
-        console.log(cat)
+exports.getProductByCategory = async (req, res) => {
+    try {
+        const cat = req.params.cat
         const products = await Product.find({
-        category: { $regex: new RegExp(`^${escapeRegex(cat)}$`, 'i') }
+            category: { $regex: new RegExp(`^${escapeRegex(cat)}$`, 'i') }
         })
         return res.status(200).json({ data: products })
-    }catch(error){
+    } catch (error) {
         console.log('Error While fetching products:', error)
         return res.status(500).json({ errors: [{ msg: 'Failed to fetch products' }] })
     }
 }
 
 function escapeRegex(str) {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
 exports.updateProduct = async (req, res) => {
-  try {
-    const errors = validationResult(req)
-    if (!errors.isEmpty()) {
-      return res.status(422).json({ errors: errors.array() })
+    try {
+        const errors = validationResult(req)
+        if (!errors.isEmpty()) {
+            return res.status(422).json({ errors: errors.array() })
+        }
+
+        const productId = req.params.id
+        const seller = req?.session?.user?._id
+
+        const { name, description, price, category, stock } = req.body
+
+        const existingProduct = await Product.findById(productId).select('images seller')
+        if (!existingProduct) {
+            return res.status(404).json({ message: 'Product not found' })
+        }
+
+        // Frontend sends the paths of images the user KEPT (existingImages).
+        // req.body.existingImages could be a string (one image) or array (many)
+        // depending on how many were kept — normalize it either way.
+        let keptImages = req.body.existingImages || []
+        if (!Array.isArray(keptImages)) keptImages = [keptImages]
+
+        // Anything in the DB's current images that ISN'T in keptImages was removed by the user
+        const removedImages = existingProduct.images.filter((img) => !keptImages.includes(img))
+
+        const newImagePaths = req.files ? req.files.map((file) => `/uploads/${file.filename}`) : []
+        const finalImages = [...keptImages, ...newImagePaths]
+
+        if (finalImages.length === 0) {
+            return res.status(422).json({ errors: [{ msg: 'At least one product photo is required' }] })
+        }
+
+        const updateFields = {
+            name,
+            description,
+            price,
+            category,
+            stock: Number(stock),
+            images: finalImages,
+            image: finalImages[0], // keep the "primary" image in sync with the gallery
+        }
+
+        const product = await Product.findOneAndUpdate(
+            { _id: productId, seller },
+            { $set: updateFields },
+            { new: true, runValidators: true }
+        )
+
+        if (!product) {
+            return res.status(404).json({ message: 'Product not found' })
+        }
+
+        // delete only the images the user actually removed
+        if (removedImages.length > 0) {
+            await deleteFiles(removedImages)
+        }
+
+        return res.status(200).json({ message: 'Product updated successfully', product })
+    } catch (error) {
+        console.error('Error updating product:', error)
+        return res.status(500).json({ message: 'Failed to update product' })
     }
-
-    const productId = req.params.id
-    const seller = req?.session?.user?._id
-
-    const { name, description, price, category, stock } = req.body
-
-    const updateFields = {
-      name,
-      description,
-      price,
-      category,
-      stock: Number(stock),
-    }
-
-    let oldImages = null
-
-    if (req.files && req.files.length > 0) {
-      // grab the existing product's images BEFORE overwriting them
-      const existingProduct = await Product.findById(productId).select('image images')
-      oldImages = existingProduct?.images || []
-
-      const imagePaths = req.files.map((file) => `/uploads/${file.filename}`)
-      updateFields.image = imagePaths[0]
-      updateFields.images = imagePaths
-    }
-
-    const product = await Product.findOneAndUpdate(
-      { _id: productId, seller }, // scope to the seller so users can't edit others' products
-      { $set: updateFields },
-      { new: true, runValidators: true }
-    )
-
-    if (!product) {
-      return res.status(404).json({ message: 'Product not found' })
-    }
-
-    // clean up old images now that the DB update succeeded
-    if (oldImages && oldImages.length > 0) {
-      await deleteFiles(oldImages)
-    }
-
-    return res.status(200).json({ message: 'Product updated successfully', product })
-  } catch (error) {
-    console.error('Error updating product:', error)
-    return res.status(500).json({ message: 'Failed to update product' })
-  }
 }
-
-// exports.getSoldProducts
