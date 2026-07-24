@@ -843,3 +843,24 @@ export async function resolveReport(reportId){
         throw error
     }
 }
+
+// Live search-as-you-type. `limit` controls how many results come back —
+// pass a small number (~6) for a header autocomplete dropdown, or a
+// larger one for a full results grid.
+export async function searchProducts(query, limit = 20){
+    const params = new URLSearchParams({ q: query, limit })
+    const response = await fetch(`/api/products/search?${params.toString()}`, {
+        method: 'GET',
+        headers: {
+            "Content-Type": "application/json"
+        },
+        credentials: 'include'
+    })
+
+    const data = await response.json()
+    if (!response.ok) {
+        throw new Error(data.errors?.[0]?.msg || 'Failed to search products')
+    }
+
+    return data
+}

@@ -27,4 +27,7 @@ const ProductSchema = new mongoose.Schema({
 
 });
 
+ProductSchema.index({ name: 1 })
+ProductSchema.index({ category: 1 })
+
 module.exports = mongoose.model('Product', ProductSchema);

@@ -41,6 +41,7 @@ const handleUpload = (fieldName) => (req, res, next) => {
 router.post('/', handleUpload('photos'), productController.validateProduct, productController.postProduct)
 
 router.get('/', productController.getProduct)
+router.get('/search', productController.searchProducts)
 router.get('/category/:cat', productController.getProductByCategory)
 router.get('/:id', productController.getProductById)
 

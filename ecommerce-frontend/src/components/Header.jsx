@@ -1,16 +1,84 @@
-import { Link, useNavigate, useLocation } from 'react-router'
-import { useEffect, useState } from 'react'
+import { Link, useNavigate, useLocation, useSearchParams } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
 import { socket } from '@/lib/socket'
 import { AppSidebar } from './app-sidebar'
 import { NotificationBell } from './NotificationBell'
+import { useDebounce } from '@/hooks/useDebounce'
+import { searchProducts } from '@/services/service'
 
 export const Header = ({ cart }) => {
   
   const navigate = useNavigate()
   const location = useLocation()
+  const [searchParams] = useSearchParams()
   const storedUser = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('ecommerceUser') || 'null') : null
   const isUserLoggedIn = Boolean(storedUser)
   const userRole = storedUser?.role || 'user'
+
+  // Controlled search input — starts from whatever `q` is already in the
+  // URL so it stays in sync if you land here with a search active.
+  const [searchTerm, setSearchTerm] = useState(() => searchParams.get('q') || '')
+  const debouncedSearchTerm = useDebounce(searchTerm, 400)
+  const [suggestions, setSuggestions] = useState([])
+  const [showSuggestions, setShowSuggestions] = useState(false)
+  const searchBoxRef = useRef(null)
+
+  useEffect(() => {
+    const trimmed = debouncedSearchTerm.trim()
+    // Skip firing on mount when there's nothing typed, and don't fight
+    // the user while they're on a totally unrelated page with an empty box.
+    if (trimmed === '') return
+    navigate(`/?q=${encodeURIComponent(trimmed)}`)
+  }, [debouncedSearchTerm])
+
+  // Small, separate fetch for the dropdown — same debounced value, same
+  // /api/products/search endpoint, just a tighter limit than the full
+  // results grid on the home page uses.
+  useEffect(() => {
+    const trimmed = debouncedSearchTerm.trim()
+    if (!trimmed) {
+      setSuggestions([])
+      return
+    }
+
+    let cancelled = false
+    searchProducts(trimmed, 6)
+      .then((data) => {
+        if (!cancelled) setSuggestions(data?.data || [])
+      })
+      .catch((err) => {
+        console.error('Failed to fetch search suggestions', err)
+        if (!cancelled) setSuggestions([])
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [debouncedSearchTerm])
+
+  // Close the dropdown on outside click.
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target)) {
+        setShowSuggestions(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
+
+  function handleSearchSubmit() {
+    const trimmed = searchTerm.trim()
+    if (!trimmed) return
+    setShowSuggestions(false)
+    navigate(`/?q=${encodeURIComponent(trimmed)}`)
+  }
+
+  function handleSuggestionClick(product) {
+    setShowSuggestions(false)
+    setSearchTerm(product.name)
+    navigate(`/product/${product._id}`)
+  }
 
   const [unreadCount, setUnreadCount] = useState(() => {
     try {
@@ -94,30 +162,66 @@ export const Header = ({ cart }) => {
         </Link>
 
         {/* Search */}
-        <div className="mx-4 flex max-w-xl flex-1">
-          <input
-            className="h-10 flex-1 rounded-l-lg border-0 bg-white/95 px-4 text-sm text-gray-800 placeholder-gray-400 shadow-inner outline-none transition focus:bg-white focus:ring-2 focus:ring-[#baffbe] md:text-base"
-            type="text"
-            placeholder="Search products..."
-          />
-          <button
-            className="flex h-10 items-center justify-center rounded-r-lg bg-[#baffbe] px-4 transition hover:bg-[#a3f5a6] active:scale-95"
-            type="button"
-          >
-            <svg
-              className="h-5 w-5 text-[#084f2d]"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
+        <div className="relative mx-4 flex max-w-xl flex-1" ref={searchBoxRef}>
+          <div className="flex w-full">
+            <input
+              className="h-10 flex-1 rounded-l-lg border-0 bg-white/95 px-4 text-sm text-gray-800 placeholder-gray-400 shadow-inner outline-none transition focus:bg-white focus:ring-2 focus:ring-[#baffbe] md:text-base"
+              type="text"
+              placeholder="Search products..."
+              value={searchTerm}
+              onChange={(e) => {
+                setSearchTerm(e.target.value)
+                setShowSuggestions(true)
+              }}
+              onFocus={() => {
+                if (searchTerm.trim()) setShowSuggestions(true)
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleSearchSubmit()
+                if (e.key === 'Escape') setShowSuggestions(false)
+              }}
+            />
+            <button
+              className="flex h-10 items-center justify-center rounded-r-lg bg-[#baffbe] px-4 transition hover:bg-[#a3f5a6] active:scale-95"
+              type="button"
+              onClick={handleSearchSubmit}
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2.5}
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-              />
-            </svg>
-          </button>
+              <svg
+                className="h-5 w-5 text-[#084f2d]"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2.5}
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                />
+              </svg>
+            </button>
+          </div>
+
+          {showSuggestions && suggestions.length > 0 && (
+            <div className="absolute left-0 right-0 top-full z-30 mt-1 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg">
+              {suggestions.map((product) => (
+                <button
+                  key={product._id}
+                  type="button"
+                  onClick={() => handleSuggestionClick(product)}
+                  className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm text-gray-800 hover:bg-gray-50"
+                >
+                  <img
+                    src={product.image || product.images?.[0] || 'images/products/placeholder.png'}
+                    alt={product.name}
+                    className="h-8 w-8 flex-shrink-0 rounded object-cover"
+                  />
+                  <span className="flex-1 truncate">{product.name}</span>
+                  <span className="flex-shrink-0 text-xs text-gray-400">{product.category}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Nav Actions */}
