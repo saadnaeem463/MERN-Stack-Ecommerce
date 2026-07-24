@@ -18,6 +18,11 @@ const ProductSchema = new mongoose.Schema({
   reviews : [{
     review :{type : mongoose.Schema.Types.ObjectId,ref : 'Review',required : true},
     totalReview : {type : Number, default : 0}
+  }],
+
+  reports:[{
+    type : mongoose.Schema.Types.ObjectId,
+    ref : 'Report',
   }]
 
 });

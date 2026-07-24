@@ -14,6 +14,7 @@ import ProductsSold from "./pages/ProductsSold.jsx"
 import CategoryPage from "./pages/CategoryPage.jsx"
 import Users from "./pages/Users.jsx"
 import ProfilePage from "./pages/ProfilePage.jsx"
+import ReportsPage from "./pages/ReportPage.jsx"
 
 
 
@@ -49,6 +50,7 @@ function App() {
         <Route path='/category/:cat' element={<CategoryPage />} />
         <Route path='/users-admin' element={<Users />} />
         <Route path='/profile' element={<ProfilePage />} />
+        <Route path='/admin/reports' element={<ReportsPage />} />
     </Routes>
     </>
   )

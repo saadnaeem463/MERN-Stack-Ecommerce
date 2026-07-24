@@ -45,5 +45,6 @@ router.get('/category/:cat', productController.getProductByCategory)
 router.get('/:id', productController.getProductById)
 
 router.put('/edit/:id', handleUpload('images'), productController.updateProduct)
+router.post('/report/:id',productController.postReport)
 
 module.exports = router

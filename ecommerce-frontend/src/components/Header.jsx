@@ -5,6 +5,7 @@ import { AppSidebar } from './app-sidebar'
 import { NotificationBell } from './NotificationBell'
 
 export const Header = ({ cart }) => {
+  
   const navigate = useNavigate()
   const location = useLocation()
   const storedUser = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('ecommerceUser') || 'null') : null

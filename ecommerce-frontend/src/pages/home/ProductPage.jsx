@@ -25,6 +25,7 @@ import {
   Truck,
   ShieldCheck,
   MessageCircle,
+  Flag,
 } from "lucide-react"
 import { Header } from "../../components/Header"
 import {
@@ -33,9 +34,18 @@ import {
   fetchCart,
   getReview,
   postReview,
+  postReport,
   startConversation,
 } from "@/services/service"
 import ChatWindow from "@/components/ChatWindow"
+
+const REPORT_REASONS = [
+  "Counterfeit or fake item",
+  "Misleading description or images",
+  "Prohibited or illegal item",
+  "Offensive or inappropriate content",
+  "Other",
+]
 
 function timeAgo(dateInput) {
   if (!dateInput) return ""
@@ -98,6 +108,14 @@ export default function ProductPage() {
     breakdown: [5, 4, 3, 2, 1].map((stars) => ({ stars, count: 0, pct: 0 })),
   })
 
+  // --- report product state ---
+  const [showReportForm, setShowReportForm] = useState(false)
+  const [reportReason, setReportReason] = useState("")
+  const [reportDetails, setReportDetails] = useState("")
+  const [reportError, setReportError] = useState("")
+  const [reportSubmitting, setReportSubmitting] = useState(false)
+  const [reportSubmitted, setReportSubmitted] = useState(false)
+
   // --- chat module state ---
   const [currentUser] = useState(() => getStoredUser())
   console.log(currentUser)
@@ -143,6 +161,16 @@ export default function ProductPage() {
       void refreshCart()
     }
   }, [id, getProdReviews, refreshCart])
+
+  // Reset the report form whenever the user navigates to a different product.
+  useEffect(() => {
+    setShowReportForm(false)
+    setReportReason("")
+    setReportDetails("")
+    setReportError("")
+    setReportSubmitting(false)
+    setReportSubmitted(false)
+  }, [id])
 
   if (loading) {
     return (
@@ -225,6 +253,32 @@ export default function ProductPage() {
     }
   }
 
+  async function handleSubmitReport() {
+    if (!reportReason) {
+      setReportError("Please select a reason.")
+      return
+    }
+
+    try {
+      setReportSubmitting(true)
+      setReportError("")
+      const report={
+        reason : reportReason,
+        details:reportDetails
+      }
+      await postReport(product._id,currentUser._id,report)
+      setReportSubmitted(true)
+      setShowReportForm(false)
+      setReportReason("")
+      setReportDetails("")
+    } catch (error) {
+      console.error("Failed to submit report", error)
+      setReportError(error?.message || "Failed to submit report")
+    } finally {
+      setReportSubmitting(false)
+    }
+  }
+
   async function handleEdit(){
     navigate(`/edit/${product._id}`)
   }
@@ -249,23 +303,94 @@ export default function ProductPage() {
       <Header cart={cart} />
 
       <div className="mx-auto max-w-6xl px-6 py-6 pt-28">
-        <Breadcrumb className="mb-4">
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink href="/">Home</BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbLink href={`/category/${product.category.toLowerCase()}`}>
-                {product.category}
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>{product.name}</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <Breadcrumb>
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink href="/">Home</BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbLink href={`/category/${product.category.toLowerCase()}`}>
+                  {product.category}
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbPage>{product.name}</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+
+          {currentUser && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="gap-1.5 text-muted-foreground hover:text-destructive"
+              onClick={() => {
+                setReportSubmitted(false)
+                setShowReportForm((v) => !v)
+              }}
+            >
+              <Flag size={14} />
+              Report
+            </Button>
+          )}
+        </div>
+
+        {showReportForm && (
+          <div className="mb-6 rounded-xl border border-destructive/30 bg-destructive/5 p-4">
+            <p className="mb-3 text-sm font-medium">Report this product</p>
+
+            <div className="flex flex-wrap gap-2">
+              {REPORT_REASONS.map((reason) => (
+                <button
+                  key={reason}
+                  type="button"
+                  onClick={() => setReportReason(reason)}
+                  className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                    reportReason === reason
+                      ? "border-destructive bg-destructive text-destructive-foreground"
+                      : "border-muted-foreground/30 text-muted-foreground hover:border-destructive/50"
+                  }`}
+                >
+                  {reason}
+                </button>
+              ))}
+            </div>
+
+            <Textarea
+              className="mt-3"
+              placeholder="Add any extra details that would help admins review this (optional)"
+              value={reportDetails}
+              onChange={(e) => setReportDetails(e.target.value)}
+            />
+
+            {reportError && (
+              <p className="mt-3 text-sm text-destructive">{reportError}</p>
+            )}
+
+            <div className="mt-3 flex gap-2">
+              <Button
+                size="sm"
+                variant="destructive"
+                onClick={handleSubmitReport}
+                disabled={reportSubmitting}
+              >
+                {reportSubmitting ? "Submitting..." : "Submit report"}
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setShowReportForm(false)}>
+                Cancel
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {reportSubmitted && !showReportForm && (
+          <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            Thanks — your report has been sent to our team for review.
+          </div>
+        )}
 
         <div className="grid grid-cols-1 gap-10 rounded-xl bg-background p-6 md:grid-cols-[100px_1fr_360px]">
           <div className="hidden flex-col gap-3 md:flex">

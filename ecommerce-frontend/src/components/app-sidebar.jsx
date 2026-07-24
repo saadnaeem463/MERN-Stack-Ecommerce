@@ -92,6 +92,13 @@ const data = {
         <MapIcon />
       ),
     },
+    {
+      name: "Reports",
+      url: "/admin/reports",
+      icon: (
+        <MapIcon />
+      ),
+    },
   ],
 }
 

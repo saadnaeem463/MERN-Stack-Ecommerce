@@ -1,7 +1,11 @@
 
 const User = require("../model/user");
+const Product = require('../model/product')
 const fs=require('fs/promises')
 const path=require('path')
+const Report=require('../model/report')
+const Notification=require('../model/notification')
+const { getIO } = require('../sockets/ioInstance')
 exports.fetchProfile = async (req, res) => {
   try {
     const userId = req?.session?.user?._id;

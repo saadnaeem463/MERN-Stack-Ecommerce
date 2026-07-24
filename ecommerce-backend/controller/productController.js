@@ -2,6 +2,9 @@ const Product = require('../model/product')
 const DeliveryOptions = require('../model/deliveryOptions')
 const { check, validationResult } = require('express-validator')
 const User = require("../model/user")
+const Report=require('../model/report')
+const Notification=require('../model/notification')
+const { getIO } = require('../sockets/ioInstance')
 const fs = require('fs/promises')
 const path = require('path')
 
@@ -189,4 +192,39 @@ exports.updateProduct = async (req, res) => {
         console.error('Error updating product:', error)
         return res.status(500).json({ message: 'Failed to update product' })
     }
+}
+exports.postReport=async(req,res)=>{
+  try {
+    const {report,productId,userId}=req.body
+    const product=await Product.findById(productId)
+    const admin=await User.findOne({email : 'admin@ecommerce.com'})
+    console.log(admin)
+    if(!product){
+      return res.status(402).json({message : 'product not found!!'})
+    }
+
+    const userReport=await Report.create({
+        productId,
+        userId,
+        reason : report.reason,
+        details : report.details
+    })
+
+      const not = new Notification({
+          recipient: admin._id,
+          type: 'product_report',
+          message: `Product ${productId} has been reported by : ${userId}`
+        })
+        await not.save()
+          const io = getIO()
+        if (io) {
+          io.to(`user:${admin._id}`).emit('new_notification', not)
+        }
+
+    return res.status(200).json({message : 'Product Reported Sucessfully!!'})
+    
+  } catch (error) {
+    return res.status(402).json({message : 'Error while reporting product'})
+  }
+
 }

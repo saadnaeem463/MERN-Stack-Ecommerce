@@ -752,3 +752,94 @@ export async function updateProduct(id, product, photos, existingImages) {
     if (!response.ok) throw new Error(data.message || 'Failed to update product')
     return data
 }
+
+export async function postReport(productId,userId, report){
+    try {
+        const response = await fetch(`/api/products/report/${productId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include',
+            body: JSON.stringify({productId,userId,report})
+        })
+
+        const text = await response.text()
+        let data = {}
+
+        try {
+            data = text ? JSON.parse(text) : {}
+        } catch {
+            throw new Error(text || 'Failed to submit report')
+        }
+
+        if (!response.ok) {
+            throw new Error(data.message || data.errors?.msg || 'Failed to submit report')
+        }
+
+        return data
+    } catch (error) {
+        console.error('Error submitting report:', error)
+        throw error
+    }
+}
+
+export async function getReports(){
+    try {
+        const response = await fetch(`/api/admin/reports`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include',
+        })
+
+        const text = await response.text()
+        let data = {}
+
+        try {
+            data = text ? JSON.parse(text) : {}
+        } catch {
+            throw new Error(text || 'Failed to load reports')
+        }
+
+        if (!response.ok) {
+            throw new Error(data.message || data.errors?.msg || 'Failed to load reports')
+        }
+
+        return data
+    } catch (error) {
+        console.error('Error loading reports:', error)
+        throw error
+    }
+}
+
+export async function resolveReport(reportId){
+    try {
+        const response = await fetch(`/api/admin/reports/${reportId}/resolve`, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include',
+        })
+
+        const text = await response.text()
+        let data = {}
+
+        try {
+            data = text ? JSON.parse(text) : {}
+        } catch {
+            throw new Error(text || 'Failed to resolve report')
+        }
+
+        if (!response.ok) {
+            throw new Error(data.message || data.errors?.msg || 'Failed to resolve report')
+        }
+
+        return data
+    } catch (error) {
+        console.error('Error resolving report:', error)
+        throw error
+    }
+}
