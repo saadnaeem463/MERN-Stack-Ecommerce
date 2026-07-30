@@ -8,35 +8,26 @@ import Signup from './pages/Signup.jsx'
 import Login from "./pages/Login.jsx"
 import ProductForm from "./pages/ProductForm.jsx"
 import Conversations from './pages/Chat/Conversations.jsx'
-import ConversationPage from './pages/Chat/ConversationPage.jsx'
 import WishList from "./pages/WishList.jsx"
 import ProductsSold from "./pages/ProductsSold.jsx"
 import CategoryPage from "./pages/CategoryPage.jsx"
 import Users from "./pages/Users.jsx"
 import ProfilePage from "./pages/ProfilePage.jsx"
 import ReportsPage from "./pages/ReportPage.jsx"
+import NotFoundPage from "./pages/NotFoundPage.jsx"
+import { ShopProvider } from "./context/ShopContext.jsx"
+import { CartDrawer } from "./components/CartDrawer.jsx"
 
 
 
 function App() {
-
-    // const [cart,setCart]=useState([])
-
-    //     // const fetchCart=async function(){
-    //     // const response=await axios.get('/api/cart-items?expand=product')
-    //     //   setCart(response.data)
-    //     // }
-
-    // // useEffect(()=>{
-    // //     fetchCart()
-    // // },[])
   return (
-    <>
+    <ShopProvider>
       <Routes>
          <Route path='/' element={<HomePage />} />
          <Route path='/product/:id' element={<ProductPage />} />
          <Route path='/conversations' element={<Conversations />} />
-         <Route path='/conversations/:id' element={<ConversationPage />} />
+         <Route path='/conversations/:id' element={<Conversations />} />
          <Route path='/checkout' element={<CheckoutPage /> } />
         <Route path='/orders' element={<OrderPage/>} />
         <Route path='/order' element={<OrderPage/>} />
@@ -51,8 +42,10 @@ function App() {
         <Route path='/users-admin' element={<Users />} />
         <Route path='/profile' element={<ProfilePage />} />
         <Route path='/admin/reports' element={<ReportsPage />} />
+        <Route path='*' element={<NotFoundPage />} />
     </Routes>
-    </>
+    <CartDrawer />
+    </ShopProvider>
   )
 }
 

@@ -1,15 +1,6 @@
 import { Header } from '@/components/Header'
-import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
 import { postProduct, updateProduct } from '@/services/service'
-import { X } from 'lucide-react'
+import { X, ImagePlus } from 'lucide-react'
 import { useRef, useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router'
 
@@ -102,84 +93,79 @@ const ProductForm = () => {
 
   if (isLoading) {
     return (
-      <>
+      <div className="min-h-screen bg-[#fffdfa]">
         <Header cart={[]} />
-        <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-24">
-          <p className="text-sm text-slate-600">Loading product...</p>
+        <main className="flex min-h-screen items-center justify-center px-4 pt-[110px]">
+          <p className="text-sm text-stone-500">Loading product...</p>
         </main>
-      </>
+      </div>
     )
   }
 
   return (
-    <>
+    <div className="min-h-screen bg-[#fffdfa]">
       <Header cart={[]} />
 
-      <main className="min-h-screen bg-slate-50 px-4 py-24 sm:px-6 lg:px-8">
+      <main className="px-4 pt-[110px] pb-16 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-3xl">
           {error.length > 0 && (
-            <div className="mb-4 rounded-md bg-red-50 p-4 text-red-700 text-center">
+            <div className="mb-4 rounded-2xl bg-rose-50 p-4 text-center text-rose-700">
               {error.map((error, index) => (
-                <p key={index} className="text-sm">
-                  {error.msg}
-                </p>
+                <p key={index} className="text-sm">{error.msg}</p>
               ))}
             </div>
           )}
-        </div>
-        <div className="mx-auto max-w-3xl">
+
           <div className="mb-6 text-center">
-            <h1 className="text-3xl font-semibold text-slate-900">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#b27035]">
+              {isEditing ? 'Update your listing' : 'New market listing'}
+            </p>
+            <h1 className="mt-2 font-display text-4xl text-[#16352c]">
               {isEditing ? 'Edit Product' : 'Add a New Product'}
             </h1>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 text-sm text-stone-500">
               {isEditing
                 ? 'Update the details below and save your changes.'
                 : 'Create a product entry with all the details needed for your storefront.'}
             </p>
           </div>
 
-          <Card className="border-slate-200 shadow-sm">
-            <CardHeader className="border-b border-slate-100 px-6 py-5">
-              <CardTitle className="text-xl">Product Details</CardTitle>
-              <CardDescription>
-                {isEditing
-                  ? 'Update any fields you want to change, then save.'
-                  : 'Fill out the required information below to publish a new item.'}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="px-6 py-6">
-              <form className="space-y-5" onSubmit={handleSubmit}>
-                <div className="grid gap-4 md:grid-cols-2">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-slate-700">Product Name</label>
-                    <Input name='name' placeholder="Enter product name" value={name} onChange={(e) => setName(e.target.value)} required />
-                  </div>
+          <div className="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+            <form className="space-y-5" onSubmit={handleSubmit}>
+              <div className="grid gap-5 md:grid-cols-2">
+                <label className="block">
+                  <span className="mb-2 block text-xs font-bold uppercase tracking-[0.13em] text-stone-500">Product Name</span>
+                  <input name='name' placeholder="Enter product name" value={name} onChange={(e) => setName(e.target.value)} required className="market-input" />
+                </label>
 
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-slate-700">Price</label>
-                    <Input name='price' type="number" placeholder="Enter price" value={price} onChange={(e) => setPrice(parseFloat(e.target.value))} required />
-                  </div>
-                </div>
+                <label className="block">
+                  <span className="mb-2 block text-xs font-bold uppercase tracking-[0.13em] text-stone-500">Price</span>
+                  <input name='price' type="number" placeholder="Enter price" value={price} onChange={(e) => setPrice(parseFloat(e.target.value))} required className="market-input" />
+                </label>
+              </div>
 
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-700">Description</label>
-                  <textarea
-                    className="min-h-28 w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm outline-none"
-                    placeholder="Enter product description"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    required
-                  />
-                </div>
+              <label className="block">
+                <span className="mb-2 block text-xs font-bold uppercase tracking-[0.13em] text-stone-500">Description</span>
+                <textarea
+                  className="market-input min-h-28 resize-y py-3"
+                  placeholder="Enter product description"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  required
+                />
+              </label>
 
-                <div className="grid gap-4 md:grid-cols-2">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-slate-700">
-                      {isEditing ? 'Add More Photos' : 'Photos'}
-                      {isEditing && <span className="ml-1 font-normal text-slate-400">(optional)</span>}
-                    </label>
-                    <Input
+              <div className="grid gap-5 md:grid-cols-2">
+                <label className="block">
+                  <span className="mb-2 block text-xs font-bold uppercase tracking-[0.13em] text-stone-500">
+                    {isEditing ? 'Add More Photos' : 'Photos'}
+                    {isEditing && <span className="ml-1 font-normal text-stone-400">(optional)</span>}
+                  </span>
+                  <div className="flex items-center gap-3 rounded-2xl border border-dashed border-[#cfc3b3] bg-[#f9f6f0] p-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#eee7dc] text-[#b27035]">
+                      <ImagePlus className="h-4 w-4" />
+                    </span>
+                    <input
                       ref={fileInputRef}
                       type='file'
                       name='photos'
@@ -187,73 +173,74 @@ const ProductForm = () => {
                       accept="image/jpeg, image/png, image/jpg"
                       onChange={(e) => setPhotos(e.target.files)}
                       required={!isEditing && existingImages.length === 0}
+                      className="w-full text-xs text-stone-600 file:mr-3 file:rounded-full file:border-0 file:bg-[#eee7dc] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#16352c]"
                     />
                   </div>
+                </label>
 
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-slate-700">Category</label>
-                    <select
-                      name="category"
-                      className="w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm outline-none"
-                      value={category}
-                      onChange={(e) => setCategory(e.target.value)}
-                      required
-                    >
-                      <option value="" disabled>Select a category</option>
-                      <option value="Electronics">Electronics</option>
-                      <option value="Clothings">Clothings</option>
-                      <option value="Furniture">Furniture</option>
-                      <option value="Sports">Sports</option>
-                      <option value="Kitchen">Kitchen</option>
-                    </select>
-                  </div>
-                </div>
+                <label className="block">
+                  <span className="mb-2 block text-xs font-bold uppercase tracking-[0.13em] text-stone-500">Category</span>
+                  <select
+                    name="category"
+                    className="market-input"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    required
+                  >
+                    <option value="" disabled>Select a category</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Clothings">Clothings</option>
+                    <option value="Furniture">Furniture</option>
+                    <option value="Sports">Sports</option>
+                    <option value="Kitchen">Kitchen</option>
+                  </select>
+                </label>
+              </div>
 
-                {isEditing && existingImages.length > 0 && (
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-slate-700">Current Photos</label>
-                    <p className="text-xs text-slate-500">Click the X to remove a photo. Removed photos are deleted when you save.</p>
-                    <div className="flex flex-wrap gap-3">
-                      {existingImages.map((imagePath) => (
-                        <div key={imagePath} className="group relative h-24 w-24 shrink-0">
-                          <img
-                            src={imagePath}
-                            alt="Product"
-                            className="h-24 w-24 rounded-lg border border-slate-200 object-cover"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveExistingImage(imagePath)}
-                            className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-red-600 text-white shadow hover:bg-red-700"
-                            aria-label="Remove photo"
-                          >
-                            <X size={14} />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                    {existingImages.length === 0 && (
-                      <p className="text-xs font-medium text-amber-600">
-                        All existing photos removed — add at least one new photo above.
-                      </p>
-                    )}
-                  </div>
-                )}
-
+              {isEditing && existingImages.length > 0 && (
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-700">Stock</label>
-                  <Input name='quantity' type="number" placeholder="Enter stock quantity" value={stock} onChange={(e) => setStock(parseInt(e.target.value))} required />
+                  <span className="block text-xs font-bold uppercase tracking-[0.13em] text-stone-500">Current Photos</span>
+                  <p className="text-xs text-stone-500">Click the X to remove a photo. Removed photos are deleted when you save.</p>
+                  <div className="flex flex-wrap gap-3">
+                    {existingImages.map((imagePath) => (
+                      <div key={imagePath} className="group relative h-24 w-24 shrink-0">
+                        <img
+                          src={imagePath}
+                          alt="Product"
+                          className="h-24 w-24 rounded-xl border border-stone-200 object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveExistingImage(imagePath)}
+                          className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-rose-600 text-white shadow hover:bg-rose-700"
+                          aria-label="Remove photo"
+                        >
+                          <X size={14} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                  {existingImages.length === 0 && (
+                    <p className="text-xs font-semibold text-amber-600">
+                      All existing photos removed — add at least one new photo above.
+                    </p>
+                  )}
                 </div>
+              )}
 
-                <Button type="submit" className="w-full">
-                  {isEditing ? 'Save Changes' : 'Save Product'}
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
+              <label className="block">
+                <span className="mb-2 block text-xs font-bold uppercase tracking-[0.13em] text-stone-500">Stock</span>
+                <input name='quantity' type="number" placeholder="Enter stock quantity" value={stock} onChange={(e) => setStock(parseInt(e.target.value))} required className="market-input" />
+              </label>
+
+              <button type="submit" className="w-full rounded-full bg-[#b27035] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#925929]">
+                {isEditing ? 'Save Changes' : 'Save Product'}
+              </button>
+            </form>
+          </div>
         </div>
       </main>
-    </>
+    </div>
   )
 }
 

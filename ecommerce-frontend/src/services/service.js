@@ -44,6 +44,32 @@ export async function postLogoutSession(){
     }
 }
 
+export async function fetchCurrentUser() {
+    try {
+        const response = await fetch('/api/auth/me', {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include', // Send cookies so the backend can read the session
+        })
+
+        if (response.status === 401) {
+            return { user: null }
+        }
+
+        const data = await response.json()
+        if (!response.ok) {
+            return { user: null }
+        }
+
+        return data
+    } catch (error) {
+        console.error('Error fetching current session user:', error)
+        return { user: null }
+    }
+}
+
 export async function postLoginUser(user) {
     try {
         const response = await fetch('/api/auth/login', {

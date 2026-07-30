@@ -99,14 +99,14 @@ export function NotificationBell() {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="relative rounded-lg px-3 py-2 text-white/90 transition hover:bg-white/10 hover:text-white"
+          className="relative rounded-full p-2.5 text-[#16352c] transition hover:bg-[#f7f3ec]"
           aria-label="Notifications"
         >
-          <svg className="h-6 w-6 md:h-7 md:w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
           </svg>
           {unreadCount > 0 && (
-            <span className="absolute right-1 top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white ring-2 ring-[#084f2d]">
+            <span className="absolute right-1.5 top-1.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-[#b27035] px-1 text-[10px] font-bold text-white ring-2 ring-[#fffdfa]">
               {unreadCount > 9 ? "9+" : unreadCount}
             </span>
           )}
@@ -118,6 +118,15 @@ export function NotificationBell() {
           <DropdownMenuLabel className="p-0 text-sm font-medium">
             Notifications
           </DropdownMenuLabel>
+          {unreadCount > 0 && (
+            <button
+              type="button"
+              onClick={handleMarkAllRead}
+              className="text-xs font-semibold text-[#b27035] hover:underline"
+            >
+              Mark all read
+            </button>
+          )}
         </div>
         <DropdownMenuSeparator />
 

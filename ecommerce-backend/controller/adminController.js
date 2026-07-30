@@ -18,7 +18,7 @@ exports.deleteUser = async (req, res) => {
   try {
     const { userId } = req.body
 
-    const deletedUser = await Product.findByIdAndDelete(userId)
+    const deletedUser = await User.findByIdAndDelete(userId)
 
     if (!deletedUser) {
       return res.status(404).json({ message: 'User not found' })

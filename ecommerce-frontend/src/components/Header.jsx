@@ -1,19 +1,19 @@
 import { Link, useNavigate, useLocation, useSearchParams } from 'react-router'
 import { useEffect, useRef, useState } from 'react'
 import { socket } from '@/lib/socket'
-import { AppSidebar } from './app-sidebar'
 import { NotificationBell } from './NotificationBell'
+import { Sidebar } from './Sidebar'
 import { useDebounce } from '@/hooks/useDebounce'
 import { searchProducts } from '@/services/service'
+import { useShop } from '@/context/ShopContext'
+import { CircleUserRound, Menu, MessageCircle, PlusCircle, ReceiptText, Search, ShieldCheck, ShoppingBag } from 'lucide-react'
 
-export const Header = ({ cart }) => {
-  
+export const Header = () => {
+
   const navigate = useNavigate()
   const location = useLocation()
   const [searchParams] = useSearchParams()
-  const storedUser = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('ecommerceUser') || 'null') : null
-  const isUserLoggedIn = Boolean(storedUser)
-  const userRole = storedUser?.role || 'user'
+  const { user, isLoggedIn, isAdmin, cartCount, setCartOpen, logout } = useShop()
 
   // Controlled search input — starts from whatever `q` is already in the
   // URL so it stays in sync if you land here with a search active.
@@ -25,8 +25,6 @@ export const Header = ({ cart }) => {
 
   useEffect(() => {
     const trimmed = debouncedSearchTerm.trim()
-    // Skip firing on mount when there's nothing typed, and don't fight
-    // the user while they're on a totally unrelated page with an empty box.
     if (trimmed === '') return
     navigate(`/?q=${encodeURIComponent(trimmed)}`)
   }, [debouncedSearchTerm])
@@ -87,27 +85,15 @@ export const Header = ({ cart }) => {
       return 0
     }
   })
-
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
-  const totalQuantity = cart?.quantity || 0
-
-  const handleLogout = () => {
-    localStorage.removeItem('ecommerceUser')
-    navigate('/login')
-  }
-
   useEffect(() => {
-    if (!isUserLoggedIn) return
+    if (!isLoggedIn) return
 
-    // Ensure socket is connected for this logged-in user
     if (!socket.connected) socket.connect()
 
-    // When a new message arrives, increment unread unless
-    // the user is currently on the conversations page.
     function onReceive(payload) {
-      // Ignore messages sent by the current user
-      const meId = storedUser?.user?._id || storedUser?._id
+      const meId = user?._id
       if (payload?.sender?._id === meId) return
       if (location.pathname.startsWith('/conversations')) return
       setUnreadCount((n) => {
@@ -122,216 +108,213 @@ export const Header = ({ cart }) => {
     return () => {
       socket.off('receive_message', onReceive)
     }
-  }, [isUserLoggedIn, location.pathname])
+  }, [isLoggedIn, location.pathname, user])
 
   function clearUnread() {
     setUnreadCount(0)
-    try { localStorage.removeItem('unreadMessages') } catch {}
+    try {
+      localStorage.removeItem('unreadMessages')
+    } catch (err) {
+      // Safe to ignore — storage just won't be cleared this time.
+    }
   }
 
+  async function handleLogout() {
+    await logout()
+    navigate('/login')
+  }
+
+  const initials = user
+    ? `${(user.firstName || '')[0] || ''}${(user.lastName || '')[0] || ''}`.toUpperCase()
+    : ''
+
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-[#084f2d] shadow-lg">
-      <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 md:px-6">
-        {/* Sidebar toggle (top-left) */}
+    <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-[#fffdfa]/95 backdrop-blur">
+      <div className="flex h-[70px] items-center gap-3 px-4 sm:gap-4 sm:px-6 lg:px-9">
         <button
           onClick={() => setSidebarOpen(true)}
-          aria-label="Open sidebar"
-          className="mr-2 flex h-9 w-9 items-center justify-center rounded-md bg-white/10 text-white/95 transition hover:bg-white/20"
+          aria-label="Open navigation"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#16352c] transition hover:bg-stone-100 lg:hidden"
           type="button"
         >
-          <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
+          <Menu className="h-5 w-5" />
         </button>
 
-        {/* Logo */}
-        <Link
-          to="/"
-          className="flex flex-shrink-0 items-center rounded-lg p-1 transition hover:bg-white/10"
-        >
-          <img
-            className="hidden h-7 sm:block"
-            src="images/logo-white.png"
-            alt="Logo"
-          />
-          <img
-            className="block h-7 sm:hidden"
-            src="images/mobile-logo-white.png"
-            alt="Logo"
-          />
+        {/* Mobile-only profile avatar */}
+        {isLoggedIn ? (
+          <Link
+            to="/profile"
+            aria-label="Open your profile"
+            className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#d9c29e] text-[10px] font-bold text-[#16352c] transition hover:bg-[#ead8b9] sm:hidden"
+          >
+            {initials || <CircleUserRound className="h-5 w-5" />}
+          </Link>
+        ) : (
+          <span className="h-9 w-9 shrink-0 sm:hidden" />
+        )}
+
+        <Link to="/" className="font-display text-2xl tracking-tight text-[#16352c] sm:text-3xl">
+          Market Hall<span className="text-[#b27035]">.</span>
         </Link>
 
-        {/* Search */}
-        <div className="relative mx-4 flex max-w-xl flex-1" ref={searchBoxRef}>
-          <div className="flex w-full">
-            <input
-              className="h-10 flex-1 rounded-l-lg border-0 bg-white/95 px-4 text-sm text-gray-800 placeholder-gray-400 shadow-inner outline-none transition focus:bg-white focus:ring-2 focus:ring-[#baffbe] md:text-base"
-              type="text"
-              placeholder="Search products..."
-              value={searchTerm}
-              onChange={(e) => {
-                setSearchTerm(e.target.value)
-                setShowSuggestions(true)
-              }}
-              onFocus={() => {
-                if (searchTerm.trim()) setShowSuggestions(true)
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') handleSearchSubmit()
-                if (e.key === 'Escape') setShowSuggestions(false)
-              }}
-            />
-            <button
-              className="flex h-10 items-center justify-center rounded-r-lg bg-[#baffbe] px-4 transition hover:bg-[#a3f5a6] active:scale-95"
-              type="button"
-              onClick={handleSearchSubmit}
-            >
-              <svg
-                className="h-5 w-5 text-[#084f2d]"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2.5}
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                />
-              </svg>
-            </button>
-          </div>
+        <div className="relative ml-auto hidden max-w-md flex-1 md:block" ref={searchBoxRef}>
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+          <input
+            type="search"
+            value={searchTerm}
+            onChange={(e) => {
+              setSearchTerm(e.target.value)
+              setShowSuggestions(true)
+            }}
+            onFocus={() => {
+              if (searchTerm.trim()) setShowSuggestions(true)
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') handleSearchSubmit()
+              if (e.key === 'Escape') setShowSuggestions(false)
+            }}
+            placeholder="Search the hall"
+            className="w-full rounded-full border border-stone-200 bg-[#f7f3ec] py-2.5 pl-11 pr-4 text-sm text-stone-800 outline-none transition placeholder:text-stone-400 focus:border-[#b27035] focus:bg-white focus:ring-2 focus:ring-[#e7cba9]"
+          />
 
           {showSuggestions && suggestions.length > 0 && (
-            <div className="absolute left-0 right-0 top-full z-30 mt-1 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg">
+            <div className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-[0_14px_40px_rgba(71,57,35,0.1)]">
               {suggestions.map((product) => (
                 <button
                   key={product._id}
                   type="button"
                   onClick={() => handleSuggestionClick(product)}
-                  className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm text-gray-800 hover:bg-gray-50"
+                  className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-stone-800 transition hover:bg-[#f7f3ec]"
                 >
                   <img
                     src={product.image || product.images?.[0] || 'images/products/placeholder.png'}
                     alt={product.name}
-                    className="h-8 w-8 flex-shrink-0 rounded object-cover"
+                    className="h-9 w-9 shrink-0 rounded-lg object-cover"
                   />
-                  <span className="flex-1 truncate">{product.name}</span>
-                  <span className="flex-shrink-0 text-xs text-gray-400">{product.category}</span>
+                  <span className="flex-1 truncate font-medium">{product.name}</span>
+                  <span className="shrink-0 rounded-full bg-[#f7f3ec] px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[#8f552c]">
+                    {product.category}
+                  </span>
                 </button>
               ))}
             </div>
           )}
         </div>
 
-        {/* Nav Actions */}
-        <nav className="flex flex-shrink-0 items-center gap-1">
-          {isUserLoggedIn && userRole === 'user' && (
-            <>
-              <Link
-                to="/orders"
-                className="rounded-lg px-3 py-2 text-sm font-semibold text-white/90 transition hover:bg-white/10 hover:text-white"
-              >
-                <span className="hidden sm:inline">Orders</span>
-                <span className="sm:hidden">Orders</span>
-              </Link>
+        {isLoggedIn && !isAdmin && (
+          <Link
+            to="/add-product"
+            className="hidden items-center gap-2 rounded-full bg-[#d9c29e] px-4 py-2 text-sm font-bold text-[#16352c] transition hover:bg-[#ead8b9] lg:flex"
+          >
+            <PlusCircle className="h-4 w-4" /> Sell a piece
+          </Link>
+        )}
 
-              <Link
-                to="/checkout"
-                className="relative flex flex-col items-center rounded-lg px-3 py-2 text-white/90 transition hover:bg-white/10 hover:text-white"
-              >
-                <div className="relative">
-                  <svg
-                    className="h-6 w-6 md:h-7 md:w-7"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={1.8}
-                      d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
-                    />
-                  </svg>
-                  <span className="absolute -right-2.5 -top-2 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-[#ff6b6b] px-1 text-[11px] font-bold text-white shadow-md ring-2 ring-[#084f2d]">
-                    {totalQuantity}
-                  </span>
-                </div>
-                <span className="mt-0.5 text-[10px] font-bold leading-none">
-                  {totalQuantity} {totalQuantity === 1 ? 'item' : 'items'}
-                </span>
-              </Link>
-            </>
-          )}
+        {isLoggedIn && !isAdmin && (
+          <Link
+            to="/orders"
+            className="hidden items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-[#16352c] transition hover:bg-[#f7f3ec] lg:flex"
+          >
+            <ReceiptText className="h-4 w-4" /> Orders
+          </Link>
+        )}
 
-          {!isUserLoggedIn && (
-            <>
-              <Link
-                to="/signup"
-                className="rounded-lg px-3 py-2 text-sm font-semibold text-white/90 transition hover:bg-white/10 hover:text-white"
-              >
-                Signup
-              </Link>
-              <Link
-                to="/login"
-                className="rounded-lg bg-white/15 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/25"
-              >
-                Login
-              </Link>
-            </>
-          )}
+        {isLoggedIn && isAdmin && (
+          <Link
+            to="/users-admin"
+            aria-label="Open admin workspace"
+            className="hidden items-center gap-2 rounded-full px-2.5 py-2 text-sm font-semibold text-[#16352c] transition hover:bg-[#f7f3ec] md:flex xl:px-3"
+          >
+            <ShieldCheck className="h-4 w-4 text-[#b27035]" />
+            <span className="hidden xl:inline">Admin</span>
+          </Link>
+        )}
 
-          {isUserLoggedIn && (
-            <>
-      
-                <Link
-                  to="/add-product"
-                  className="rounded-lg px-3 py-2 text-sm font-semibold text-white/90 transition hover:bg-white/10 hover:text-white"
-                >
-                  Add Product
-                </Link>
-            
-              <button
-                onClick={handleLogout}
-                className="rounded-lg px-3 py-2 text-sm font-semibold text-white/90 transition hover:bg-white/10 hover:text-white"
-                type="button"
-              >
-                Logout
-              </button>
-            </>
-          )}
-          {isUserLoggedIn && (
-            <NotificationBell />
-          )}
-          {isUserLoggedIn && (
-            <Link
-              to="/conversations"
-              onClick={clearUnread}
-              className="relative rounded-lg px-3 py-2 text-sm font-semibold text-white/90 transition hover:bg-white/10 hover:text-white"
-            >
-              <svg className="h-6 w-6 md:h-7 md:w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
-              </svg>
-              {unreadCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-3 w-3 items-center justify-center">
-                  <span className="block h-3 w-3 rounded-full bg-red-500 ring-2 ring-[#084f2d]" />
-                </span>
-              )}
+        {isLoggedIn && <NotificationBell />}
+
+        {isLoggedIn && (
+          <Link
+            to="/conversations"
+            onClick={clearUnread}
+            aria-label="Open conversations"
+            className="relative rounded-full p-2.5 text-[#16352c] transition hover:bg-[#f7f3ec]"
+          >
+            <MessageCircle className="h-5 w-5" />
+            {unreadCount > 0 && (
+              <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#b27035] ring-2 ring-[#fffdfa]" />
+            )}
+          </Link>
+        )}
+
+        {isLoggedIn && !isAdmin && (
+          <button
+            type="button"
+            onClick={() => setCartOpen(true)}
+            aria-label={`Open shopping bag, ${cartCount} items`}
+            className="relative flex items-center gap-2 rounded-full border border-stone-200 px-3 py-2 text-sm font-semibold text-[#16352c] transition hover:border-[#b27035] hover:bg-[#f7f3ec]"
+          >
+            <ShoppingBag className="h-4 w-4" />
+            <span className="hidden sm:inline">Bag</span>
+            {cartCount > 0 && (
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#b27035] px-1 text-[10px] font-bold text-white">
+                {cartCount}
+              </span>
+            )}
+          </button>
+        )}
+
+        {!isLoggedIn && (
+          <>
+            <Link to="/signup" className="rounded-full px-3 py-2 text-sm font-semibold text-[#16352c] transition hover:bg-[#f7f3ec]">
+              Signup
             </Link>
-          )}
-        </nav>
+            <Link to="/login" className="rounded-full bg-[#16352c] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#24483c]">
+              Login
+            </Link>
+          </>
+        )}
+
+        {isLoggedIn && (
+          <Link
+            to="/profile"
+            aria-label={`Open profile for ${user?.firstName || ''}`}
+            className="hidden h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-transparent bg-[#d9c29e] text-xs font-bold text-[#16352c] transition hover:border-[#b27035] hover:bg-[#ead8b9] sm:flex"
+          >
+            {initials || <CircleUserRound className="h-5 w-5" />}
+          </Link>
+        )}
+
+        {isLoggedIn && (
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="rounded-full px-3 py-2 text-sm font-semibold text-[#16352c] transition hover:bg-[#f7f3ec]"
+          >
+            Logout
+          </button>
+        )}
       </div>
 
-      {/* Sidebar panel + backdrop */}
-      {sidebarOpen && (
-        <div className="fixed inset-0 z-40 flex">
-          <div
-            className="absolute inset-0 bg-black/40"
-            onClick={() => setSidebarOpen(false)}
+      {/* Mobile search */}
+      <div className="border-t border-stone-100 px-4 py-2 md:hidden">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+          <input
+            type="search"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') handleSearchSubmit() }}
+            placeholder="Search the hall"
+            className="w-full rounded-full border border-stone-200 bg-[#f7f3ec] py-2.5 pl-11 pr-4 text-sm text-stone-800 outline-none focus:border-[#b27035]"
           />
-          <div className="relative h-full w-64 bg-sidebar">
-            <AppSidebar />
+        </div>
+      </div>
+
+      {sidebarOpen && (
+        <div className="fixed inset-0 z-40 flex lg:hidden">
+          <div className="absolute inset-0 bg-black/40" onClick={() => setSidebarOpen(false)} />
+          <div className="relative h-full w-64">
+            <Sidebar mobile onNavigate={() => setSidebarOpen(false)} />
           </div>
         </div>
       )}

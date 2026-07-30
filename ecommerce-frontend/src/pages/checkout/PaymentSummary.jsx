@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
+import { LockKeyhole } from 'lucide-react'
 import { placeOrder } from '@/services/service'
 
 const PaymentSummary = ({ paymentSummary }) => {
@@ -20,41 +21,45 @@ const PaymentSummary = ({ paymentSummary }) => {
   }
 
   return (
-    <div className="border border-gray-200 rounded-3xl bg-white p-6 shadow-sm">
-      <div className="text-xl font-semibold mb-5">Payment Summary</div>
+    <div className="h-fit rounded-[2rem] bg-[#16352c] p-6 text-[#f8f4eb] sm:p-7 lg:sticky lg:top-24">
+      <h2 className="font-display text-3xl">Payment Summary</h2>
       {paymentSummary && (
         <>
-          <div className="grid gap-3 text-sm text-gray-700">
-            <div className="grid grid-cols-[1fr_auto]">
-              <div>Items ({paymentSummary.totalItems ?? 0}):</div>
-              <div className="text-right">${(paymentSummary.productCost ?? 0).toFixed(2)}</div>
+          <dl className="mt-6 space-y-3 text-sm text-[#d5e0d5]">
+            <div className="flex justify-between">
+              <dt>Items ({paymentSummary.totalItems ?? 0})</dt>
+              <dd>${(paymentSummary.productCost ?? 0).toFixed(2)}</dd>
             </div>
-            <div className="grid grid-cols-[1fr_auto]">
-              <div>Shipping &amp; handling:</div>
-              <div className="text-right">${(paymentSummary.shippingCost ?? 0).toFixed(2)}</div>
+            <div className="flex justify-between">
+              <dt>Shipping &amp; handling</dt>
+              <dd>${(paymentSummary.shippingCost ?? 0).toFixed(2)}</dd>
             </div>
-            <div className="grid grid-cols-[1fr_auto] border-t border-gray-200 pt-3">
-              <div>Total before tax:</div>
-              <div className="text-right">${(paymentSummary.totalCostBeforeTax ?? 0).toFixed(2)}</div>
+            <div className="flex justify-between border-t border-white/15 pt-3">
+              <dt>Total before tax</dt>
+              <dd>${(paymentSummary.totalCostBeforeTax ?? 0).toFixed(2)}</dd>
             </div>
-            <div className="grid grid-cols-[1fr_auto] text-sm">
-              <div>Estimated tax (10%):</div>
-              <div className="text-right">${(paymentSummary.tax ?? 0).toFixed(2)}</div>
+            <div className="flex justify-between">
+              <dt>Estimated tax (10%)</dt>
+              <dd>${(paymentSummary.tax ?? 0).toFixed(2)}</dd>
             </div>
-            <div className="grid grid-cols-[1fr_auto] text-lg font-semibold text-emerald-600 border-t border-gray-200 pt-4">
-              <div>Order total:</div>
-              <div className="text-right">${(paymentSummary.totalCostAfterTax ?? 0).toFixed(2)}</div>
-            </div>
+          </dl>
+
+          <div className="mt-5 flex items-end justify-between border-t border-white/15 pt-5">
+            <span className="text-sm font-semibold">Order total</span>
+            <span className="font-display text-3xl">${(paymentSummary.totalCostAfterTax ?? 0).toFixed(2)}</span>
           </div>
 
           <button
             type="button"
             disabled={isSubmitting}
             onClick={submitOrder}
-            className="mt-6 w-full rounded-3xl bg-emerald-600 py-3 text-sm font-semibold text-white shadow hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-emerald-400"
+            className="mt-7 w-full rounded-full bg-[#d9c29e] px-5 py-3.5 text-sm font-bold text-[#16352c] transition hover:bg-[#ead8b9] disabled:cursor-not-allowed disabled:opacity-70"
           >
             {isSubmitting ? 'Placing order...' : 'Place your order'}
           </button>
+          <p className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-[#aac0b1]">
+            <LockKeyhole className="h-3 w-3" /> Secure market checkout
+          </p>
         </>
       )}
     </div>
