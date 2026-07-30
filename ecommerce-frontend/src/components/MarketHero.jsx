@@ -35,7 +35,7 @@ export function MarketHero({ product }) {
       <div className="order-2 flex flex-col justify-between px-6 py-8 sm:px-10 sm:py-10 lg:order-1 lg:min-h-[390px]">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8f552c]">The weekend edit · {product.category}</p>
-          <h1 className="mt-4 max-w-md font-display text-4xl leading-[0.95] text-[#16352c] sm:text-5xl">
+          <h1 className="mt-4 max-w-md font-display text-3xl leading-[0.95] text-[#16352c] sm:text-5xl">
             Everyday objects,
             <br /> beautifully chosen.
           </h1>

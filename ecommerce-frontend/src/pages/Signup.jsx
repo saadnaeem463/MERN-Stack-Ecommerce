@@ -60,7 +60,7 @@ const Signup = () => {
   return (
     <div className="min-h-screen bg-[#fffdfa]">
       <section className="mx-auto grid min-h-screen max-w-6xl items-center gap-8 px-4 py-6 sm:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:py-12 lg:px-8">
-        <div className="relative overflow-hidden rounded-[2rem] bg-[#16352c] px-7 py-10 text-[#f8f4eb] sm:p-11">
+        <div className="relative hidden overflow-hidden rounded-[2rem] bg-[#16352c] px-7 py-10 text-[#f8f4eb] sm:p-11 lg:block">
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#d9c29e] text-[#16352c]">
             <Sparkles className="h-5 w-5" />
           </span>

@@ -129,6 +129,7 @@ export const Header = () => {
     : ''
 
   return (
+    <>
     <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-[#fffdfa]/95 backdrop-blur">
       <div className="flex h-[70px] items-center gap-3 px-4 sm:gap-4 sm:px-6 lg:px-9">
         <button
@@ -310,14 +311,15 @@ export const Header = () => {
         </div>
       </div>
 
-      {sidebarOpen && (
-        <div className="fixed inset-0 z-40 flex lg:hidden">
-          <div className="absolute inset-0 bg-black/40" onClick={() => setSidebarOpen(false)} />
-          <div className="relative h-full w-64">
-            <Sidebar mobile onNavigate={() => setSidebarOpen(false)} />
-          </div>
-        </div>
-      )}
     </header>
+    {sidebarOpen && (
+      <div className="fixed inset-0 z-40 flex lg:hidden">
+        <div className="absolute inset-0 bg-black/40" onClick={() => setSidebarOpen(false)} />
+        <div className="relative h-full w-64">
+          <Sidebar mobile onNavigate={() => setSidebarOpen(false)} />
+        </div>
+      </div>
+    )}
+    </>
   )
 }

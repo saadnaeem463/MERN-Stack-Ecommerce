@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import { MessageCircle, MoreHorizontal, Package, Search, Send } from 'lucide-react'
+import { ArrowLeft, MessageCircle, MoreHorizontal, Package, Search, Send } from 'lucide-react'
 import { Header } from '../../components/Header'
 import { useChat } from '@/hooks/useChat'
 import { useShop } from '@/context/ShopContext'
@@ -39,6 +39,7 @@ export default function Conversations() {
   const [loading, setLoading] = useState(true)
   const [query, setQuery] = useState('')
   const [draft, setDraft] = useState('')
+  const [mobileShowThread, setMobileShowThread] = useState(false)
 
   const bottomRef = useRef(null)
   const { messages, sendMessage } = useChat(id)
@@ -187,7 +188,7 @@ export default function Conversations() {
         ) : (
           <div className="overflow-hidden rounded-[2rem] border border-stone-200 bg-white shadow-[0_18px_50px_rgba(71,57,35,0.07)] lg:grid lg:min-h-[620px] lg:grid-cols-[320px_1fr]">
             {/* Inbox list */}
-            <aside className="border-b border-stone-200 bg-[#f7f3ec] lg:border-b-0 lg:border-r">
+            <aside className={(mobileShowThread && id ? 'hidden ' : '') + 'border-b border-stone-200 bg-[#f7f3ec] lg:block lg:border-b-0 lg:border-r'}>
               <div className="p-5">
                 <div className="flex items-center justify-between">
                   <h2 className="font-display text-2xl text-[#16352c]">Inbox</h2>
@@ -206,7 +207,7 @@ export default function Conversations() {
                 </div>
               </div>
 
-              <div className="max-h-[240px] overflow-x-auto border-t border-stone-200 lg:max-h-none lg:overflow-y-auto">
+              <div className="overflow-y-auto border-t border-stone-200 lg:max-h-none">
                 {visibleThreads.map((c) => {
                   const other = getOtherParty(c)
                   const unread = isUnread(c)
@@ -215,9 +216,9 @@ export default function Conversations() {
                     <button
                       key={c._id}
                       type="button"
-                      onClick={() => navigate(`/conversations/${c._id}`)}
+                      onClick={() => { navigate(`/conversations/${c._id}`); setMobileShowThread(true) }}
                       className={
-                        'flex w-full min-w-[280px] gap-3 border-b border-stone-200 px-5 py-4 text-left transition ' +
+                        'flex w-full gap-3 border-b border-stone-200 px-5 py-4 text-left transition lg:min-w-0 ' +
                         (active ? 'bg-white' : 'hover:bg-white/60')
                       }
                     >
@@ -246,11 +247,19 @@ export default function Conversations() {
             </aside>
 
             {/* Thread */}
-            <article className="flex min-h-[500px] flex-col bg-[#fffdfa]">
+            <article className={(mobileShowThread && id ? '' : 'hidden ') + 'flex min-h-[500px] flex-col bg-[#fffdfa] lg:block'}>
               {activeThread ? (
                 <>
                   <header className="flex items-center justify-between border-b border-stone-200 px-5 py-4 sm:px-6">
                     <div className="flex min-w-0 items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => { setMobileShowThread(false); navigate('/conversations') }}
+                        className="mr-1 rounded-full p-1.5 text-stone-500 transition hover:bg-[#f7f3ec] hover:text-[#16352c] lg:hidden"
+                        aria-label="Back to inbox"
+                      >
+                        <ArrowLeft className="h-5 w-5" />
+                      </button>
                       <span className={'flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-bold text-[#16352c] ' + tintFor(activeThread._id)}>
                         {getOtherParty(activeThread)?.firstName?.charAt(0)?.toUpperCase() || '?'}
                       </span>

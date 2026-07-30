@@ -380,12 +380,12 @@ export default function ProductPage() {
               </span>
             </div>
             {images.length > 1 && (
-              <div className="mt-4 flex items-center gap-2">
+              <div className="mt-4 flex items-center gap-2 overflow-x-auto pb-1 snap-x snap-mandatory">
                 {images.map((src, i) => (
                   <button
                     key={i}
                     onClick={() => setSelectedImage(i)}
-                    className={`h-16 w-16 overflow-hidden rounded-xl border-2 ${selectedImage === i ? "border-[#16352c]" : "border-transparent"}`}
+                    className={`h-16 w-16 shrink-0 snap-start overflow-hidden rounded-xl border-2 ${selectedImage === i ? "border-[#16352c]" : "border-transparent"}`}
                   >
                     <img src={src} alt={`${product.name} thumbnail ${i + 1}`} className="h-full w-full object-cover" />
                   </button>
@@ -396,7 +396,7 @@ export default function ProductPage() {
 
           <div className="pt-2 lg:pt-4">
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#b27035]">Found in {product.category}</p>
-            <h1 className="mt-3 font-display text-5xl leading-[0.95] text-[#16352c] sm:text-6xl">{product.name}</h1>
+            <h1 className="mt-3 font-display text-3xl leading-[0.95] text-[#16352c] sm:text-5xl">{product.name}</h1>
 
             <a
               href="#reviews"
@@ -657,7 +657,7 @@ export default function ProductPage() {
       </div>
 
       {conversationId && currentUser && (
-        <div className="fixed bottom-4 right-4 z-20 h-[420px] w-[360px] overflow-hidden rounded-[1.5rem] border border-stone-200 bg-white shadow-2xl">
+        <div className="fixed bottom-4 left-4 right-4 z-20 h-[420px] overflow-hidden rounded-[1.5rem] border border-stone-200 bg-white shadow-2xl sm:left-auto sm:right-4 sm:w-[360px]">
           <ChatWindow conversationId={conversationId} currentUserId={currentUser._id} />
         </div>
       )}

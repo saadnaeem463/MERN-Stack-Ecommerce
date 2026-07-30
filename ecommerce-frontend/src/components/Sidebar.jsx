@@ -57,7 +57,7 @@ export function Sidebar({ mobile = false, onNavigate }) {
   }
 
   const asideClassName = mobile
-    ? 'flex h-full w-full flex-col bg-[#16352c] px-4 py-7 text-[#e8eee4]'
+    ? 'flex h-full w-full flex-col overflow-y-auto bg-[#16352c] px-4 py-7 text-[#e8eee4]'
     : 'sticky top-[70px] hidden h-[calc(100vh-70px)] w-[248px] shrink-0 flex-col bg-[#16352c] px-4 py-7 text-[#e8eee4] lg:flex'
 
   return (

@@ -70,7 +70,7 @@ const OrderPage = () => {
                   <div className="flex flex-col justify-between gap-4 border-b border-stone-100 px-6 py-5 sm:flex-row sm:items-center">
                     <div>
                       <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#b27035]">
-                        Order #{order._id}
+                        Order <span className="truncate inline-block max-w-[140px] align-bottom" title={order._id}>#{order._id}</span>
                       </p>
                       <p className="mt-1 text-sm text-stone-500">
                         Placed {dayjs(order.createdAt).format('MMMM D, YYYY')}
