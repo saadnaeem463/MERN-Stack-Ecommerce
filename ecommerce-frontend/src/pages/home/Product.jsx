@@ -4,12 +4,14 @@ import { motion } from 'framer-motion'
 import { Check, Heart, Minus, Plus, ShoppingBag, Star, Trash2 } from 'lucide-react'
 import { useShop } from '@/context/ShopContext'
 import { deleteProduct } from '@/services/service'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 
 const Product = ({ product, onDeleted }) => {
   const [quantity, setQuantity] = useState(1)
   const [added, setAdded] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const [isDeleted, setIsDeleted] = useState(false)
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const navigate = useNavigate()
   const { addToCart, wishlistIds, toggleWishlist, isLoggedIn, isAdmin } = useShop()
   const productId = product._id || product.id
@@ -47,7 +49,10 @@ const Product = ({ product, onDeleted }) => {
 
   async function handleDelete(event) {
     event.stopPropagation()
-    if (!window.confirm(`Delete "${product.name}"? This can't be undone.`)) return
+    setShowDeleteConfirm(true)
+  }
+
+  async function confirmDelete() {
     try {
       await deleteProduct(productId)
       setIsDeleted(true)
@@ -56,6 +61,8 @@ const Product = ({ product, onDeleted }) => {
       console.error('Failed to delete product:', error)
       setErrorMessage(error?.message || 'Failed to delete product')
       setTimeout(() => setErrorMessage(''), 3000)
+    } finally {
+      setShowDeleteConfirm(false)
     }
   }
 
@@ -177,6 +184,13 @@ const Product = ({ product, onDeleted }) => {
           </button>
         )}
       </div>
+      <ConfirmDialog
+        open={showDeleteConfirm}
+        title={`Delete "${product.name}"?`}
+        message="This action can't be undone. The product will be permanently removed from the marketplace."
+        onConfirm={confirmDelete}
+        onCancel={() => setShowDeleteConfirm(false)}
+      />
     </motion.article>
   )
 }

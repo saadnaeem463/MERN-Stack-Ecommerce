@@ -1,5 +1,6 @@
 import { Link, useNavigate, useLocation, useSearchParams } from 'react-router'
 import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import { socket } from '@/lib/socket'
 import { NotificationBell } from './NotificationBell'
 import { Sidebar } from './Sidebar'
@@ -22,10 +23,18 @@ export const Header = () => {
   const [suggestions, setSuggestions] = useState([])
   const [showSuggestions, setShowSuggestions] = useState(false)
   const searchBoxRef = useRef(null)
+  const hadSearch = useRef(false)
 
   useEffect(() => {
     const trimmed = debouncedSearchTerm.trim()
-    if (trimmed === '') return
+    if (trimmed === '') {
+      if (hadSearch.current) {
+        navigate('/')
+        hadSearch.current = false
+      }
+      return
+    }
+    hadSearch.current = true
     navigate(`/?q=${encodeURIComponent(trimmed)}`)
   }, [debouncedSearchTerm])
 
@@ -148,7 +157,11 @@ export const Header = () => {
             aria-label="Open your profile"
             className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#d9c29e] text-[10px] font-bold text-[#16352c] transition hover:bg-[#ead8b9] sm:hidden"
           >
-            {initials || <CircleUserRound className="h-5 w-5" />}
+            {user?.image ? (
+              <img src={user.image} alt="" className="h-full w-full object-cover" />
+            ) : (
+              initials || <CircleUserRound className="h-5 w-5" />
+            )}
           </Link>
         ) : (
           <span className="h-9 w-9 shrink-0 sm:hidden" />
@@ -281,7 +294,11 @@ export const Header = () => {
             aria-label={`Open profile for ${user?.firstName || ''}`}
             className="hidden h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-transparent bg-[#d9c29e] text-xs font-bold text-[#16352c] transition hover:border-[#b27035] hover:bg-[#ead8b9] sm:flex"
           >
-            {initials || <CircleUserRound className="h-5 w-5" />}
+            {user?.image ? (
+              <img src={user.image} alt="" className="h-full w-full object-cover" />
+            ) : (
+              initials || <CircleUserRound className="h-5 w-5" />
+            )}
           </Link>
         )}
 
@@ -312,14 +329,29 @@ export const Header = () => {
       </div>
 
     </header>
-    {sidebarOpen && (
-      <div className="fixed inset-0 z-40 flex lg:hidden">
-        <div className="absolute inset-0 bg-black/40" onClick={() => setSidebarOpen(false)} />
-        <div className="relative h-full w-64">
-          <Sidebar mobile onNavigate={() => setSidebarOpen(false)} />
+    <AnimatePresence>
+      {sidebarOpen && (
+        <div className="fixed inset-0 z-40 flex lg:hidden">
+          <motion.div
+            className="absolute inset-0 bg-black/40"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setSidebarOpen(false)}
+          />
+          <motion.div
+            className="relative h-full w-64"
+            initial={{ x: '-100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '-100%' }}
+            transition={{ type: 'spring', stiffness: 320, damping: 32 }}
+          >
+            <Sidebar mobile onNavigate={() => setSidebarOpen(false)} />
+          </motion.div>
         </div>
-      </div>
-    )}
+      )}
+    </AnimatePresence>
     </>
   )
 }

@@ -121,8 +121,12 @@ export function Sidebar({ mobile = false, onNavigate }) {
       {isLoggedIn && (
         <div className="mt-auto border-t border-white/10 pt-5">
           <Link to="/profile" onClick={onNavigate} className="flex w-full items-center gap-3 rounded-xl p-2 text-left transition hover:bg-white/10">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#d9c29e] text-xs font-bold text-[#16352c]">
-              {isAdmin ? 'AD' : initials || 'U'}
+            <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-[#d9c29e] text-xs font-bold text-[#16352c]">
+              {user?.image ? (
+                <img src={user.image} alt="" className="h-full w-full object-cover" />
+              ) : (
+                isAdmin ? 'AD' : initials || 'U'
+              )}
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-semibold">

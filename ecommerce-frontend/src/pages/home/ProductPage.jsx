@@ -24,6 +24,7 @@ import {
 } from "@/services/service"
 import { useShop } from "@/context/ShopContext"
 import ChatWindow from "@/components/ChatWindow"
+import { ConfirmDialog } from "@/components/ConfirmDialog"
 import { Trash2 } from "lucide-react"
 
 const REPORT_REASONS = [
@@ -70,6 +71,7 @@ export default function ProductPage() {
   const { addToCart, wishlistIds, toggleWishlist, user, isLoggedIn, isAdmin } = useShop()
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState("")
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [selectedImage, setSelectedImage] = useState(0)
   const [showReviewForm, setShowReviewForm] = useState(false)
   const [reviewText, setReviewText] = useState("")
@@ -190,7 +192,10 @@ export default function ProductPage() {
   }
 
   async function handleDeleteProduct() {
-    if (!window.confirm(`Remove "${product?.name}"? This can't be undone.`)) return
+    setShowDeleteConfirm(true)
+  }
+
+  async function confirmDeleteProduct() {
     try {
       setDeleting(true)
       setDeleteError("")
@@ -201,6 +206,7 @@ export default function ProductPage() {
       setDeleteError(error?.message || "Failed to delete product")
     } finally {
       setDeleting(false)
+      setShowDeleteConfirm(false)
     }
   }
 
@@ -661,6 +667,15 @@ export default function ProductPage() {
           <ChatWindow conversationId={conversationId} currentUserId={currentUser._id} />
         </div>
       )}
+
+      <ConfirmDialog
+        open={showDeleteConfirm}
+        title={`Remove "${product?.name}"?`}
+        message="This action can't be undone. The product will be permanently removed from the marketplace."
+        onConfirm={confirmDeleteProduct}
+        onCancel={() => setShowDeleteConfirm(false)}
+        loading={deleting}
+      />
     </div>
   )
 }

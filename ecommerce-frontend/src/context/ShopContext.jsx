@@ -50,6 +50,20 @@ export function ShopProvider({ children }) {
     try {
       const response = await fetchCurrentUser()
       const currentUser = response?.user || null
+      // The /api/auth/me endpoint may not include the profile image.
+      // Fetch it separately from /api/profile and merge it in.
+      if (currentUser) {
+        try {
+          const profileRes = await fetch('/api/profile', { credentials: 'include' })
+          const profileData = profileRes.ok ? await profileRes.json() : null
+          const profileImage = profileData?.data?.image
+          if (profileImage) {
+            currentUser.image = profileImage
+          }
+        } catch {
+          // Profile fetch failed — continue without image, not critical
+        }
+      }
       setUser(currentUser)
       if (currentUser && currentUser.role !== 'admin') {
         await Promise.all([refreshCart(), refreshWishlist()])

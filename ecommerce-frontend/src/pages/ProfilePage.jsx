@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { Header } from '@/components/Header'
 import { CheckCircle2, ImagePlus, Lock, Mail, MapPin, Trash2, UserRound } from 'lucide-react'
 import { fetchProfile, updateProfile } from '@/services/service'
+import { useShop } from '@/context/ShopContext'
 
 const ProfilePage = () => {
     const [form, setForm] = useState({
@@ -24,6 +25,7 @@ const ProfilePage = () => {
 
     const fileInputRef = useRef(null)
     const navigate = useNavigate()
+    const { refreshUser } = useShop()
 
     useEffect(() => {
         const loadProfile = async () => {
@@ -103,6 +105,7 @@ const ProfilePage = () => {
             }
 
             const response = await updateProfile(formData)
+            await refreshUser()
             setSuccessMessage(response?.message || 'Saved')
         } catch (err) {
             console.error('Failed to update profile:', err)
