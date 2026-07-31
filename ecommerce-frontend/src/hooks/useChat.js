@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from "react"
 import { socket } from "@/lib/socket"
+import { API_URL } from "@/config/api"
 
 export function useChat(conversationId) {
   const [messages, setMessages] = useState([])
@@ -12,7 +13,7 @@ export function useChat(conversationId) {
     async function loadHistory() {
       try {
         const res = await fetch(
-          `http://localhost:3000/api/chat/${conversationId}/messages`,
+          `${API_URL}/api/chat/${conversationId}/messages`,
           { credentials: "include" }
         )
         const data = await res.json()

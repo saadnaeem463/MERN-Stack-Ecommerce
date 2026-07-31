@@ -1,5 +1,6 @@
 import { Header } from '@/components/Header'
 import { postProduct, updateProduct } from '@/services/service'
+import { API_URL } from '@/config/api'
 import { X, ImagePlus } from 'lucide-react'
 import { useRef, useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router'
@@ -25,7 +26,7 @@ const ProductForm = () => {
 
     async function fetchProduct() {
       try {
-        const res = await fetch(`/api/products/${id}`)
+        const res = await fetch(`${API_URL}/api/products/${id}`)
         const data = await res.json()
         const prod = data.data
 

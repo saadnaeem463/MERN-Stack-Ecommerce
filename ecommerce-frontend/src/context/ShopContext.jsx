@@ -10,6 +10,7 @@ import {
   fetchCurrentUser,
   postLogoutSession,
 } from '@/services/service'
+import { API_URL } from '@/config/api'
 
 const ShopContext = createContext(null)
 
@@ -54,7 +55,7 @@ export function ShopProvider({ children }) {
       // Fetch it separately from /api/profile and merge it in.
       if (currentUser) {
         try {
-          const profileRes = await fetch('/api/profile', { credentials: 'include' })
+          const profileRes = await fetch(`${API_URL}/api/profile`, { credentials: 'include' })
           const profileData = profileRes.ok ? await profileRes.json() : null
           const profileImage = profileData?.data?.image
           if (profileImage) {

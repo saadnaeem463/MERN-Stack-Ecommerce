@@ -1,6 +1,7 @@
 import { ArrowUpRight, Heart, ShoppingBag, Star } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { useShop } from '@/context/ShopContext'
+import { getImageUrl } from '@/lib/getImageUrl'
 
 export function MarketHero({ product }) {
   const navigate = useNavigate()
@@ -65,7 +66,7 @@ export function MarketHero({ product }) {
         )}
       </div>
       <div className="relative order-1 min-h-[260px] overflow-hidden lg:order-2 lg:min-h-0">
-        <img src={product.image} alt={product.name} className="h-full w-full object-cover" />
+        <img src={getImageUrl(product.image)} alt={product.name} className="h-full w-full object-cover" />
         <button
           type="button"
           onClick={() => navigate(`/product/${product._id}`)}

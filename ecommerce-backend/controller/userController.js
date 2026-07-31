@@ -6,6 +6,8 @@ const path=require('path')
 const Report=require('../model/report')
 const Notification=require('../model/notification')
 const { getIO } = require('../sockets/ioInstance')
+const cloudinary = require('../config/cloudinary')
+const { getPublicIdFromUrl } = require('../utils/cloudinaryHelpers')
 exports.fetchProfile = async (req, res) => {
   try {
     const userId = req?.session?.user?._id;
@@ -47,7 +49,8 @@ exports.updateProfile = async (req, res) => {
     if (req.file) {
       const existingImage = await User.findById(userId).select('image')
       oldImage = existingImage?.image || null
-      updateFields.image = `/uploads/profiles/${req.file.filename}`
+      // multer-storage-cloudinary puts the full Cloudinary secure URL in file.path
+      updateFields.image = req.file.path
     }
 
     const user = await User.findByIdAndUpdate(
@@ -61,13 +64,23 @@ exports.updateProfile = async (req, res) => {
     }
 
     if (oldImage) {
-      // strip the leading '/' so path.join treats it as relative, not drive-root
-      const oldImagePath = path.join(__dirname, '..', oldImage.replace(/^\//, ''))
-      console.log('deleting:', oldImagePath)
-      try {
-        await fs.unlink(oldImagePath)
-      } catch (unlinkErr) {
-        console.warn('Could not delete old profile image:', unlinkErr.message)
+      const publicId = getPublicIdFromUrl(oldImage)
+
+      if (publicId) {
+        try {
+          await cloudinary.uploader.destroy(publicId)
+        } catch (destroyErr) {
+          console.warn('Could not delete old Cloudinary profile image:', destroyErr.message)
+        }
+      } else {
+        // Fallback for any older images still stored as local '/uploads/...'
+        // paths from before this project moved to Cloudinary.
+        const oldImagePath = path.join(__dirname, '..', oldImage.replace(/^\//, ''))
+        try {
+          await fs.unlink(oldImagePath)
+        } catch (unlinkErr) {
+          console.warn('Could not delete old profile image:', unlinkErr.message)
+        }
       }
     }
 

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { Header } from '../components/Header'
 import { fetchOrder } from '@/services/service'
+import { getImageUrl } from '@/lib/getImageUrl'
 import { useShop } from '@/context/ShopContext'
 import {
   ArrowLeft,
@@ -73,7 +74,7 @@ const TrackingPage = () => {
         key: item.product?._id || item.name,
         name: item.name,
         category: item.product?.category,
-        image: item.image || item.product?.image || 'images/products/placeholder.png',
+        image: getImageUrl(item.image || item.product?.image) || 'images/products/placeholder.png',
         quantity: item.quantity,
         estimatedDeliveryDate: item.estimatedDeliveryDate,
         progressPercent,

@@ -1,6 +1,8 @@
+import { API_URL } from '@/config/api'
+
 export async function postRegisterUser(user) {
     try {
-        const response = await fetch('/api/auth/signup', {
+        const response = await fetch(`${API_URL}/api/auth/signup`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -23,7 +25,7 @@ export async function postRegisterUser(user) {
 
 export async function postLogoutSession(){
         try {
-        const response = await fetch('/api/auth/logout', {
+        const response = await fetch(`${API_URL}/api/auth/logout`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -46,7 +48,7 @@ export async function postLogoutSession(){
 
 export async function fetchCurrentUser() {
     try {
-        const response = await fetch('/api/auth/me', {
+        const response = await fetch(`${API_URL}/api/auth/me`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json'
@@ -72,7 +74,7 @@ export async function fetchCurrentUser() {
 
 export async function postLoginUser(user) {
     try {
-        const response = await fetch('/api/auth/login', {
+        const response = await fetch(`${API_URL}/api/auth/login`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -94,7 +96,7 @@ export async function postLoginUser(user) {
 }
 
 export async function fetchProducts(){
-    const response=await fetch('/api/products',{
+    const response=await fetch(`${API_URL}/api/products`,{
         method : 'GET',
         headers : {
             "Content-Type"  : "application/json"
@@ -110,7 +112,7 @@ export async function fetchProducts(){
     return data
 }
 export async function fetchCart(){
-    const response=await fetch(`/api/cart`,{
+    const response=await fetch(`${API_URL}/api/cart`,{
         method : 'GET',
         headers : {
             "Content-Type" : 'application/json'
@@ -150,7 +152,7 @@ export async function postProduct(product, photos){
             }
         }
 
-        const response=await fetch('/api/products',{
+        const response=await fetch(`${API_URL}/api/products`,{
             method : "POST",
             credentials: 'include', // Include the session cookie for protected requests
             body : formData
@@ -169,7 +171,7 @@ export async function postProduct(product, photos){
 
 export async function addItemToCart(productId,quantity){
     try{
-        const response = await fetch('/api/cart', {
+        const response = await fetch(`${API_URL}/api/cart`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json'
@@ -203,7 +205,7 @@ export async function addItemToCart(productId,quantity){
 
 export async function getDeliveryOptions(productId){
     
-    const response=await fetch(`/api/delivery-options/${productId}`,{
+    const response=await fetch(`${API_URL}/api/delivery-options/${productId}`,{
         method : 'GET',
         headers : {
             "Content-Type" : 'application/json'
@@ -222,7 +224,7 @@ export async function getDeliveryOptions(productId){
 }
 
 export async function updateDeliveryOptionForProduct(productId,selectedOption){
-        const response=await fetch(`/api/delivery-options/${productId}`,{
+        const response=await fetch(`${API_URL}/api/delivery-options/${productId}`,{
         method : 'POST',
         headers : {
             "Content-Type" : 'application/json'
@@ -242,7 +244,7 @@ export async function updateDeliveryOptionForProduct(productId,selectedOption){
 }
 
 export async function updateProductQuantity(productId,quantity){
-        const response=await fetch(`/api/cart/update`,{
+        const response=await fetch(`${API_URL}/api/cart/update`,{
         method : 'PUT',
         headers : {
             "Content-Type" : 'application/json'
@@ -275,7 +277,7 @@ const mapServerItemsToLocalItems=(user)=>{
 }
 
 export async function fetchPaymentSummary(){
-    const response=await fetch(`/api/payment-summary`,{
+    const response=await fetch(`${API_URL}/api/payment-summary`,{
         method : 'GET',
         headers : {
             "Content-Type" : 'application/json'
@@ -295,7 +297,7 @@ export async function fetchPaymentSummary(){
 
 export async function removeItemFromCart(productId){
     try{
-        const response = await fetch(`/api/cart/${productId}`, {
+        const response = await fetch(`${API_URL}/api/cart/${productId}`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json'
@@ -325,7 +327,7 @@ export async function removeItemFromCart(productId){
 
 export async function fetchOrder(role){
     try{
-        const response = await fetch(`/api/order/${role}`, {
+        const response = await fetch(`${API_URL}/api/order/${role}`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json'
@@ -355,7 +357,7 @@ export async function fetchOrder(role){
 
 export async function placeOrder(){
     try {
-        const response = await fetch(`/api/order`, {
+        const response = await fetch(`${API_URL}/api/order`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -385,7 +387,7 @@ export async function placeOrder(){
 
 export async function postReview(review,productId){
     try {
-        const response = await fetch(`/api/review/${productId}`, {
+        const response = await fetch(`${API_URL}/api/review/${productId}`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json'
@@ -416,7 +418,7 @@ export async function postReview(review,productId){
 
 export async function getReview(productId){
     try {
-        const response = await fetch(`/api/review/${productId}`, {
+        const response = await fetch(`${API_URL}/api/review/${productId}`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json'
@@ -448,7 +450,7 @@ export async function addToWishList(productId){
     try{
 
     
-    const response=await fetch(`/api/wishlist/${productId}`,{
+    const response=await fetch(`${API_URL}/api/wishlist/${productId}`,{
         method : 'PUT',
         headers : {
             'Content-Type'  : 'application/json'
@@ -483,7 +485,7 @@ export async function addToWishList(productId){
     // with `{ productId }`. Expects JSON `{ conversation }` on success.
     export async function startConversation(productId){
         try{
-            const response = await fetch(`/api/chat/start`,{
+            const response = await fetch(`${API_URL}/api/chat/start`,{
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -508,7 +510,7 @@ export async function addToWishList(productId){
 
     export async function fetchWishList(){
         try{
-            const response = await fetch(`/api/wishlist`,{
+            const response = await fetch(`${API_URL}/api/wishlist`,{
                 method: 'GET',
                 headers: {
                     'Content-Type': 'application/json'
@@ -532,7 +534,7 @@ export async function addToWishList(productId){
 
     export async function removeFromWishList(productId){
         try{
-            const response = await fetch(`/api/wishlist/${productId}`,{
+            const response = await fetch(`${API_URL}/api/wishlist/${productId}`,{
                 method: 'DELETE',
                 headers: {
                     'Content-Type': 'application/json'
@@ -556,7 +558,7 @@ export async function addToWishList(productId){
 
 export async function getMyNotifications(){
         try{
-            const response = await fetch(`/api/notifications`,{
+            const response = await fetch(`${API_URL}/api/notifications`,{
                 method: 'GET',
                 headers: {
                     'Content-Type': 'application/json'
@@ -580,7 +582,7 @@ export async function getMyNotifications(){
 
   export async function markNotificationRead(notificationId){
         try{
-            const response = await fetch(`/api/notifications/${notificationId}/read`,{
+            const response = await fetch(`${API_URL}/api/notifications/${notificationId}/read`,{
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -605,7 +607,7 @@ export async function getMyNotifications(){
     // Marks everything as read in one go — used by the "Mark all as read" button.
     export async function markAllNotificationsRead(){
         try{
-            const response = await fetch(`/api/notifications/read-all`,{
+            const response = await fetch(`${API_URL}/api/notifications/read-all`,{
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -629,7 +631,7 @@ export async function getMyNotifications(){
 
 export async function getProductsByCategory(category){
     try{
-        const response = await fetch(`/api/products/category/${category}`, {   // ← updated path
+        const response = await fetch(`${API_URL}/api/products/category/${category}`, {   // ← updated path
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json'
@@ -653,7 +655,7 @@ export async function getProductsByCategory(category){
 
 export async function getUsers(){
     try{
-        const response = await fetch(`/api/admin/users`, {   // ← updated path
+        const response = await fetch(`${API_URL}/api/admin/users`, {   // ← updated path
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json'
@@ -677,7 +679,7 @@ export async function getUsers(){
 
 export async function deleteUser(userId){
     try{
-        const response = await fetch(`/api/admin/delete`, {   // ← updated path
+        const response = await fetch(`${API_URL}/api/admin/delete`, {   // ← updated path
             method: 'DELETE',
             headers: {
                 'Content-Type': 'application/json'
@@ -702,7 +704,7 @@ export async function deleteUser(userId){
 
 export async function deleteProduct(productId){
         try{
-        const response = await fetch(`/api/admin/delete/product/${productId}`, {   // ← updated path
+        const response = await fetch(`${API_URL}/api/admin/delete/product/${productId}`, {   // ← updated path
             method: 'DELETE',
             headers: {
                 'Content-Type': 'application/json'
@@ -726,7 +728,7 @@ export async function deleteProduct(productId){
 }
 
 export async function fetchProfile() {
-    const response = await fetch('/api/profile', {
+    const response = await fetch(`${API_URL}/api/profile`, {
         credentials: 'include',
     })
     const text = await response.text()
@@ -736,7 +738,7 @@ export async function fetchProfile() {
 }
 
 export async function updateProfile(formData) {
-    const response = await fetch('/api/profile', {
+    const response = await fetch(`${API_URL}/api/profile`, {
         method: 'PUT',
         credentials: 'include',
         body: formData, // FormData — don't set Content-Type, the browser sets the multipart boundary
@@ -748,7 +750,7 @@ export async function updateProfile(formData) {
 }
 
 export async function fetchSoldProducts() {
-    const response = await fetch('/api/order/sold/products', {
+    const response = await fetch(`${API_URL}/api/order/sold/products`, {
         credentials: 'include',
     })
     const text = await response.text()
@@ -768,7 +770,7 @@ export async function updateProduct(id, product, photos, existingImages) {
         Array.from(photos).forEach((file) => formData.append('images', file))
     }
 
-    const response = await fetch(`/api/products/edit/${id}`, {
+    const response = await fetch(`${API_URL}/api/products/edit/${id}`, {
         method: 'PUT',
         credentials: 'include',
         body: formData,
@@ -781,7 +783,7 @@ export async function updateProduct(id, product, photos, existingImages) {
 
 export async function postReport(productId,userId, report){
     try {
-        const response = await fetch(`/api/products/report/${productId}`, {
+        const response = await fetch(`${API_URL}/api/products/report/${productId}`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -812,7 +814,7 @@ export async function postReport(productId,userId, report){
 
 export async function getReports(){
     try {
-        const response = await fetch(`/api/admin/reports`, {
+        const response = await fetch(`${API_URL}/api/admin/reports`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json'
@@ -842,7 +844,7 @@ export async function getReports(){
 
 export async function resolveReport(reportId){
     try {
-        const response = await fetch(`/api/admin/reports/${reportId}/resolve`, {
+        const response = await fetch(`${API_URL}/api/admin/reports/${reportId}/resolve`, {
             method: 'PATCH',
             headers: {
                 'Content-Type': 'application/json'
@@ -875,7 +877,7 @@ export async function resolveReport(reportId){
 // larger one for a full results grid.
 export async function searchProducts(query, limit = 20){
     const params = new URLSearchParams({ q: query, limit })
-    const response = await fetch(`/api/products/search?${params.toString()}`, {
+    const response = await fetch(`${API_URL}/api/products/search?${params.toString()}`, {
         method: 'GET',
         headers: {
             "Content-Type": "application/json"

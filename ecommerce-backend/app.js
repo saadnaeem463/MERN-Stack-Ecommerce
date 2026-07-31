@@ -13,8 +13,6 @@ const paymentSummaryRouter=require('./routes/paymentSummaryRouter')
 const reviewRouter=require('./routes/reviewRouter')
 const chatRouter = require('./routes/chatRouter')
 const { requireLogin, requireAdmin } = require('./middleware/authMiddleware')
-const multer=require('multer')
-const crypto = require('crypto')
 const initializeAdmin = require('./init/adminInit')
 const wishListRouter = require('./routes/wishListRouter')
 const notificationRouter = require('./routes/notificationRouter')
@@ -29,36 +27,20 @@ const store=new mongoDBStore({
     collection : 'sessions'
 })
 
-const fileFilter=(req,file,cb)=>{
-    if(['image/png','image/jpeg','image/jpg'].includes(file.mimetype)){
-        cb(null,true)
-    }else{
-        cb(null,false)
-    }
-}
-
-const storage=multer.diskStorage({
-    destination : (req,file,cb)=>{
-        cb(null,'/uploads')
-    },
-    filename:(req,file,cb)=>{
-        cb(null,crypto.randomUUID() + '_' + file.originalname)
-    }
-})
-
-const upload = multer({
-    storage,
-    fileFilter,
-    limits: {
-        files: 3
-    }
-})
-
+// In dev, the frontend runs on localhost:5173. In production it'll be on
+// whatever domain Vercel (or wherever else) gives you — set that as
+// FRONTEND_URL in your host's env vars. Keeping localhost in the list too
+// means this still works for local development without extra changes.
+const allowedOrigins = [
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+    process.env.FRONTEND_URL,
+].filter(Boolean)
 
 const app = express()
 app.use(express.json())
 app.use(cors({
-    origin: ['http://localhost:5173', 'http://127.0.0.1:5173'], // Allow the React frontend to talk to the backend
+    origin: allowedOrigins, // Allow the React frontend to talk to the backend
     credentials: true // Allow browser cookies/session to be sent across requests
 }))
 app.use('/uploads', express.static('uploads'))
@@ -107,7 +89,7 @@ mongoose.connect(mongoDB)
     const server = http.createServer(app)
     const io = new Server(server, {
         cors: {
-            origin: ['http://localhost:5173', 'http://127.0.0.1:5173'],
+            origin: allowedOrigins,
             credentials: true
         }
     })
@@ -124,8 +106,12 @@ mongoose.connect(mongoDB)
     setIO(io)
     startDeliverySweep(io)
 
-    server.listen(3000, () => {
-        console.log('Running at port 3000')
+    // Render/Railway/most PaaS hosts assign your app a port dynamically via
+    // process.env.PORT and expect you to bind to it — hardcoding 3000 would
+    // fail to bind correctly in production. Falls back to 3000 for local dev.
+    const PORT = process.env.PORT || 3000
+    server.listen(PORT, () => {
+        console.log(`Running at port ${PORT}`)
     })
 }).catch((err)=>{
     console.log('Error connecting to MongoDB : ',err)

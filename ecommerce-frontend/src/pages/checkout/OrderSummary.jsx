@@ -2,6 +2,7 @@ import dayjs from 'dayjs'
 import { useEffect, useState } from 'react'
 import { Trash2 } from 'lucide-react'
 import { deliveryOptions } from '../../../data/deliveryOptions'
+import { getImageUrl } from '@/lib/getImageUrl'
 import { getDeliveryOptions, removeItemFromCart, updateDeliveryOptionForProduct,
   updateProductQuantity
  } from '@/services/service'
@@ -74,7 +75,7 @@ const OrderSummary = ({ cart, fetchCart, fetchPaymentSummary }) => {
               )}
 
               <div className="grid gap-6 md:grid-cols-[100px_minmax(0,1fr)_1fr] md:items-start">
-                <img className="max-w-full max-h-[120px] mx-auto rounded-xl object-contain" src={product.image} />
+                <img className="max-w-full max-h-[120px] mx-auto rounded-xl object-contain" src={getImageUrl(product.image)} />
 
                 <div className="space-y-2">
                   <div className="text-base font-semibold text-stone-900">{product.name}</div>

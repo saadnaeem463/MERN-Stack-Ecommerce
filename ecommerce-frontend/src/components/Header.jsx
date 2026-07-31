@@ -6,6 +6,7 @@ import { NotificationBell } from './NotificationBell'
 import { Sidebar } from './Sidebar'
 import { useDebounce } from '@/hooks/useDebounce'
 import { searchProducts } from '@/services/service'
+import { getImageUrl } from '@/lib/getImageUrl'
 import { useShop } from '@/context/ShopContext'
 import { CircleUserRound, Menu, MessageCircle, PlusCircle, ReceiptText, Search, ShieldCheck, ShoppingBag } from 'lucide-react'
 
@@ -158,7 +159,7 @@ export const Header = () => {
             className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#d9c29e] text-[10px] font-bold text-[#16352c] transition hover:bg-[#ead8b9] sm:hidden"
           >
             {user?.image ? (
-              <img src={user.image} alt="" className="h-full w-full object-cover" />
+              <img src={getImageUrl(user.image)} alt="" className="h-full w-full object-cover" />
             ) : (
               initials || <CircleUserRound className="h-5 w-5" />
             )}
@@ -201,7 +202,7 @@ export const Header = () => {
                   className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-stone-800 transition hover:bg-[#f7f3ec]"
                 >
                   <img
-                    src={product.image || product.images?.[0] || 'images/products/placeholder.png'}
+                    src={getImageUrl(product.image || product.images?.[0]) || 'images/products/placeholder.png'}
                     alt={product.name}
                     className="h-9 w-9 shrink-0 rounded-lg object-cover"
                   />
@@ -295,7 +296,7 @@ export const Header = () => {
             className="hidden h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-transparent bg-[#d9c29e] text-xs font-bold text-[#16352c] transition hover:border-[#b27035] hover:bg-[#ead8b9] sm:flex"
           >
             {user?.image ? (
-              <img src={user.image} alt="" className="h-full w-full object-cover" />
+              <img src={getImageUrl(user.image)} alt="" className="h-full w-full object-cover" />
             ) : (
               initials || <CircleUserRound className="h-5 w-5" />
             )}

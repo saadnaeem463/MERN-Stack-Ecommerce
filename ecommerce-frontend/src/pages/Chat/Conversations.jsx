@@ -4,6 +4,7 @@ import { ArrowLeft, MessageCircle, MoreHorizontal, Package, Search, Send } from 
 import { Header } from '../../components/Header'
 import { useChat } from '@/hooks/useChat'
 import { useShop } from '@/context/ShopContext'
+import { API_URL } from '@/config/api'
 
 function lastViewedKey(conversationId) {
   return `conversation_last_viewed_${conversationId}`
@@ -47,7 +48,7 @@ export default function Conversations() {
   useEffect(() => {
     async function load() {
       try {
-        const res = await fetch('/api/chat', { credentials: 'include' })
+        const res = await fetch(`${API_URL}/api/chat`, { credentials: 'include' })
         const data = await res.json()
         const list = data.conversations || []
 
@@ -56,7 +57,7 @@ export default function Conversations() {
         const withPreview = await Promise.all(
           list.map(async (c) => {
             try {
-              const msgRes = await fetch(`/api/chat/${c._id}/messages`, { credentials: 'include' })
+              const msgRes = await fetch(`${API_URL}/api/chat/${c._id}/messages`, { credentials: 'include' })
               const msgData = await msgRes.json()
               const msgs = msgData.messages || []
               return { ...c, lastMessage: msgs[msgs.length - 1] || null }

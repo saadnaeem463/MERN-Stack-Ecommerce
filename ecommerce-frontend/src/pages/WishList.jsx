@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { Header } from '@/components/Header'
 import { Heart } from 'lucide-react'
 import { fetchWishList } from '@/services/service'
+import { getImageUrl } from '@/lib/getImageUrl'
 import { useShop } from '@/context/ShopContext'
 
 const WishList = () => {
@@ -80,7 +81,7 @@ const WishList = () => {
                                 className="relative aspect-square cursor-pointer overflow-hidden rounded-[1.5rem] bg-[#eee8dd]"
                             >
                                 <img
-                                    src={product.image || 'images/products/placeholder.png'}
+                                    src={getImageUrl(product.image) || 'images/products/placeholder.png'}
                                     alt={product.name}
                                     className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
                                 />

@@ -2,15 +2,13 @@ const express = require('express')
 const userController = require('../controller/userController')
 const { requireLogin } = require('../middleware/authMiddleware')
 const userProfileRouter = express.Router()
-const multer=require('multer')
+const multer = require('multer')
+const createCloudinaryStorage = require('../config/cloudinaryStorage')
+
+// Profile pictures go to Cloudinary too, for the same reason as product
+// photos: local disk uploads get wiped on redeploy on most PaaS hosts.
 const upload = multer({
-  storage: multer.diskStorage({
-    destination: 'uploads/profiles',
-    filename: (req, file, cb) => {
-      const crypto = require('crypto')
-      cb(null, crypto.randomUUID() + '_' + file.originalname)
-    },
-  }),
+  storage: createCloudinaryStorage('ecommerce/profiles'),
   fileFilter: (req, file, cb) => {
     if (['image/png', 'image/jpeg', 'image/jpg'].includes(file.mimetype)) {
       cb(null, true)

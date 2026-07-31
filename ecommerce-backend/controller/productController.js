@@ -7,13 +7,28 @@ const Notification = require("../model/notification");
 const { getIO } = require("../sockets/ioInstance");
 const fs = require("fs/promises");
 const path = require("path");
+const cloudinary = require("../config/cloudinary");
+const { getPublicIdFromUrl } = require("../utils/cloudinaryHelpers");
 
 const deleteFiles = async (filePaths = []) => {
   await Promise.all(
     filePaths.map(async (filePath) => {
+      const publicId = getPublicIdFromUrl(filePath);
+
+      if (publicId) {
+        // New-style Cloudinary image, e.g.
+        // https://res.cloudinary.com/.../ecommerce/products/abc123.jpg
+        try {
+          await cloudinary.uploader.destroy(publicId);
+        } catch (err) {
+          console.warn(`Could not delete Cloudinary image ${filePath}:`, err.message);
+        }
+        return;
+      }
+
+      // Fallback for any older images still stored as local '/uploads/...'
+      // paths from before this project moved to Cloudinary.
       try {
-        // filePath is stored as '/uploads/filename.jpg', strip the leading slash
-        // to join it correctly with your project root
         const absolutePath = path.join(
           __dirname,
           "..",
@@ -134,7 +149,10 @@ exports.postProduct = async (req, res) => {
     return res.status(409).json({ errors: [{ msg: "Images Not Provided" }] });
   }
 
-  const imagePaths = req.files.map((file) => `/uploads/${file.filename}`);
+  // multer-storage-cloudinary sets `file.path` to the full Cloudinary
+  // secure URL, so this is already an absolute link that works no matter
+  // which domain the frontend is served from.
+  const imagePaths = req.files.map((file) => file.path);
 
   const deliveryOptionn = new DeliveryOptions();
   await deliveryOptionn.save();
@@ -212,7 +230,7 @@ exports.updateProduct = async (req, res) => {
     );
 
     const newImagePaths = req.files
-      ? req.files.map((file) => `/uploads/${file.filename}`)
+      ? req.files.map((file) => file.path)
       : [];
     const finalImages = [...keptImages, ...newImagePaths];
 

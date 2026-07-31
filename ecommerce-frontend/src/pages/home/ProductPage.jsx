@@ -23,6 +23,8 @@ import {
   deleteProduct,
 } from "@/services/service"
 import { useShop } from "@/context/ShopContext"
+import { API_URL } from "@/config/api"
+import { getImageUrl } from "@/lib/getImageUrl"
 import ChatWindow from "@/components/ChatWindow"
 import { ConfirmDialog } from "@/components/ConfirmDialog"
 import { Trash2 } from "lucide-react"
@@ -113,7 +115,7 @@ export default function ProductPage() {
   useEffect(() => {
     async function fetchProduct() {
       try {
-        const res = await fetch(`/api/products/${id}`)
+        const res = await fetch(`${API_URL}/api/products/${id}`)
         const data = await res.json()
         setProduct(data.data)
       } catch (err) {
@@ -157,7 +159,7 @@ export default function ProductPage() {
     )
   }
 
-  const images = product.images.length > 0 ? product.images : product.image ? [product.image] : []
+  const images = (product.images.length > 0 ? product.images : product.image ? [product.image] : []).map(getImageUrl)
 
   const deliveryDate = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toLocaleDateString("en-US", {
     weekday: "long",

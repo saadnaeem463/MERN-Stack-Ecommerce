@@ -1,5 +1,6 @@
 import { Header } from '@/components/Header'
 import {  fetchSoldProducts } from '@/services/service'
+import { getImageUrl } from '@/lib/getImageUrl'
 import React, { useEffect, useState } from 'react'
 import { PackageCheck } from 'lucide-react'
 
@@ -53,7 +54,7 @@ const ProductsSold = () => {
                         >
                             <img
                                 className="mb-3 h-40 w-full rounded-xl object-cover"
-                                src={product.image || 'images/products/placeholder.png'}
+                                src={getImageUrl(product.image) || 'images/products/placeholder.png'}
                                 alt={product.name}
                             />
                             <p className="text-base font-semibold text-stone-900">{product.name}</p>

@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { Check, Heart, Minus, Plus, ShoppingBag, Star, Trash2 } from 'lucide-react'
 import { useShop } from '@/context/ShopContext'
 import { deleteProduct } from '@/services/service'
+import { getImageUrl } from '@/lib/getImageUrl'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 
 const Product = ({ product, onDeleted }) => {
@@ -88,7 +89,7 @@ const Product = ({ product, onDeleted }) => {
           </div>
         )}
         <img
-          src={product.image || 'images/products/placeholder.png'}
+          src={getImageUrl(product.image) || 'images/products/placeholder.png'}
           alt={product.name}
           className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
           loading="lazy"

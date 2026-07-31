@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { Header } from '@/components/Header'
 import { CheckCircle2, ImagePlus, Lock, Mail, MapPin, Trash2, UserRound } from 'lucide-react'
 import { fetchProfile, updateProfile } from '@/services/service'
+import { getImageUrl } from '@/lib/getImageUrl'
 import { useShop } from '@/context/ShopContext'
 
 const ProfilePage = () => {
@@ -43,7 +44,7 @@ const ProfilePage = () => {
                         city: data.address?.city || '',
                     },
                 })
-                setImagePreview(data.image || '')
+                setImagePreview(getImageUrl(data.image) || '')
             } catch (err) {
                 console.error('Failed to load profile:', err)
                 setError('Unable to load profile. Please try again.')

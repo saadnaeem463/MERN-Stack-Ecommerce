@@ -1,16 +1,14 @@
 const express = require('express')
 const multer = require('multer')
-const crypto = require('crypto')
+const createCloudinaryStorage = require('../config/cloudinaryStorage')
 const productController = require('../controller/productController')
 const router = express.Router()
 
+// Files are streamed straight to Cloudinary instead of local disk, so
+// they survive redeploys/restarts on hosts like Render/Railway that wipe
+// the filesystem on every restart.
 const upload = multer({
-  storage: multer.diskStorage({
-    destination: 'uploads/',
-    filename: (req, file, cb) => {
-      cb(null, crypto.randomUUID() + '_' + file.originalname)
-    },
-  }),
+  storage: createCloudinaryStorage('ecommerce/products'),
   fileFilter: (req, file, cb) => {
     if (['image/png', 'image/jpeg', 'image/jpg'].includes(file.mimetype)) {
       cb(null, true)

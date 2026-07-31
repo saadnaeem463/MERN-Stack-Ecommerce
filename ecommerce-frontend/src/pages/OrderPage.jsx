@@ -4,6 +4,7 @@ import { Header } from '../components/Header'
 import dayjs from 'dayjs'
 import { ArrowUpRight, CheckCircle2, PackageCheck, Truck } from 'lucide-react'
 import { fetchOrder } from '@/services/service'
+import { getImageUrl } from '@/lib/getImageUrl'
 import { useShop } from '@/context/ShopContext'
 
 const OrderPage = () => {
@@ -96,7 +97,7 @@ const OrderPage = () => {
                     {order.items.map((item) => (
                       <div key={item.product?._id || item.name} className="flex items-center gap-4">
                         <img
-                          src={item.image || 'images/products/placeholder.png'}
+                          src={getImageUrl(item.image) || 'images/products/placeholder.png'}
                           alt={item.name}
                           className="h-16 w-16 rounded-xl object-cover"
                         />

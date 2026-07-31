@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { useShop } from '@/context/ShopContext'
+import { getImageUrl } from '@/lib/getImageUrl'
 
 export function CartDrawer() {
   const navigate = useNavigate()
@@ -81,7 +82,7 @@ export function CartDrawer() {
                     return (
                       <article key={product._id} className="flex gap-4">
                         <img
-                          src={product.image || 'images/products/placeholder.png'}
+                          src={getImageUrl(product.image) || 'images/products/placeholder.png'}
                           alt={product.name}
                           className="h-20 w-20 rounded-xl object-cover"
                         />
