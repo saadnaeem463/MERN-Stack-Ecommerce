@@ -1,0 +1,15 @@
+node_modules/
+.env
+.env.local
+
+# Old local uploads folder — images now live on Cloudinary
+uploads/
+
+# Logs
+npm-debug.log*
+*.log
+
+# Editor/OS
+.DS_Store
+.vscode/
+.idea/
