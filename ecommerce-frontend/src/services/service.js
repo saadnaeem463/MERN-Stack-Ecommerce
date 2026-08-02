@@ -95,21 +95,33 @@ export async function postLoginUser(user) {
     }
 }
 
-export async function fetchProducts(){
-    const response=await fetch(`${API_URL}/api/products`,{
-        method : 'GET',
-        headers : {
-            "Content-Type"  : "application/json"
-        },
-        credentials: 'include' // Include browser cookies for session-based requests
-    })
+export async function fetchProducts(retries = 2){
+    try {
+        const response = await fetch(`${API_URL}/api/products`,{
+            method : 'GET',
+            headers : {
+                "Content-Type"  : "application/json"
+            },
+            credentials: 'include' // Include browser cookies for session-based requests
+        })
 
-    const data=await response.json()
-    if(!response.ok){
-        throw new Error(data.errors?.[0]?.msg || 'Failed to Fetch Products')
+        const data = await response.json()
+        if(!response.ok){
+            throw new Error(data.errors?.[0]?.msg || 'Failed to Fetch Products')
+        }
+
+        return data
+    } catch (err) {
+        // The backend host can briefly return errors right after waking
+        // from idle (e.g. Mongoose still reconnecting). Retry a couple
+        // times with a short delay before actually failing, instead of
+        // showing an error to the user on the very first blip.
+        if (retries > 0) {
+            await new Promise((resolve) => setTimeout(resolve, 1200))
+            return fetchProducts(retries - 1)
+        }
+        throw err
     }
-    
-    return data
 }
 export async function fetchCart(){
     const response=await fetch(`${API_URL}/api/cart`,{
