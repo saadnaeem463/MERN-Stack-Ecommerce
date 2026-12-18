@@ -4,7 +4,7 @@ import { motion } from 'framer-motion'
 import { Check, Heart, Minus, Plus, ShoppingBag, Star, Trash2 } from 'lucide-react'
 import { useShop } from '@/context/ShopContext'
 import { deleteProduct } from '@/services/service'
-import { getImageUrl } from '@/lib/getImageUrl'
+import { getResponsiveImageUrl } from '@/lib/getImageUrl'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 
 const Product = ({ product, onDeleted }) => {
@@ -17,6 +17,11 @@ const Product = ({ product, onDeleted }) => {
   const { addToCart, wishlistIds, toggleWishlist, isLoggedIn, isAdmin } = useShop()
   const productId = product._id || product.id
   const isWishlisted = wishlistIds.includes(productId)
+  const productImage = product.image || product.images?.[0]
+  const imageSrc = getResponsiveImageUrl(productImage, 640) || 'images/products/placeholder.png'
+  const imageSrcSet = productImage
+    ? [320, 480, 640, 960].map((width) => `${getResponsiveImageUrl(productImage, width)} ${width}w`).join(', ')
+    : undefined
 
   async function handleAdd(event) {
     event.stopPropagation()
@@ -89,7 +94,9 @@ const Product = ({ product, onDeleted }) => {
           </div>
         )}
         <img
-          src={getImageUrl(product.image) || 'images/products/placeholder.png'}
+          src={imageSrc}
+          srcSet={imageSrcSet}
+          sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           alt={product.name}
           className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
           loading="lazy"
@@ -110,8 +117,11 @@ const Product = ({ product, onDeleted }) => {
             </button>
           )}
         </div>
-        <p className="absolute bottom-3 left-3 rounded-full bg-[#16352c] px-3 py-1 text-[10px] font-bold text-white">
-          {product.stock} available
+        <p className={
+          'absolute bottom-3 left-3 rounded-full px-3 py-1 text-[10px] font-bold text-white ' +
+          (product.stock <= 0 ? 'bg-rose-700' : product.stock <= 5 ? 'bg-amber-700' : 'bg-[#16352c]')
+        }>
+          {product.stock <= 0 ? 'Out of stock' : product.stock <= 5 ? `Only ${product.stock} left` : 'In stock'}
         </p>
       </div>
 
