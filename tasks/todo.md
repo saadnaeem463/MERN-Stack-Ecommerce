@@ -5,4 +5,4 @@
 - [x] Wire storefront filters, sorting, search, and pagination to the API.
 - [x] Add light/dark mode and refined loading/error/empty states.
 - [x] Verify frontend build, backend tests, and responsive layouts; record lint and API environment blockers.
-- [ ] Record deferred feature slices and manual follow-up steps in the pull request.
+- [x] Record deferred feature slices and manual follow-up steps in the pull request.
