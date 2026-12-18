@@ -34,10 +34,23 @@ const store=new mongoDBStore({
 const allowedOrigins = [
     'http://localhost:5173',
     'http://127.0.0.1:5173',
-    process.env.FRONTEND_URL,
+    // strip any trailing slash, since browsers send the Origin without one
+    process.env.FRONTEND_URL && process.env.FRONTEND_URL.replace(/\/+$/, ''),
 ].filter(Boolean)
 
+// The frontend (Vercel) and backend (Hostless) are on different domains, so the
+// session cookie must be SameSite=None + Secure. We treat the app as "cross-site"
+// when NODE_ENV is production OR FRONTEND_URL is an https URL.
+const isCrossSite =
+    process.env.NODE_ENV === 'production' ||
+    (process.env.FRONTEND_URL || '').startsWith('https')
+
 const app = express()
+
+// Hosts like Hostless/Render/Railway put the app behind a reverse proxy that
+// terminates HTTPS. Without this, express-session thinks the connection is plain
+// HTTP and refuses to set a `Secure` cookie, so the login never sticks.
+app.set('trust proxy', 1)
 app.use(express.json())
 app.use(cors({
     origin: allowedOrigins, // Allow the React frontend to talk to the backend
@@ -53,8 +66,8 @@ const sessionMiddleware = session({
     store: store, // Save sessions in MongoDB instead of memory
     cookie: {
         httpOnly: true,
-        sameSite: process.env.NODE_ENV === 'production' ? 'none' : false,
-        secure: process.env.NODE_ENV === 'production',
+        sameSite: isCrossSite ? 'none' : 'lax',
+        secure: isCrossSite,
         maxAge: 1000 * 60 * 60 * 24 // 1 day
     }
 })
@@ -75,7 +88,9 @@ app.use('/api/chat', chatRouter)
 app.use('/api/notifications',notificationRouter)
 app.use('/api/admin', requireLogin, requireAdmin, adminRouter)
 app.use('/api/profile',userProfileRouter)
-
+app.get('/health', (req, res) => {
+    res.status(200).send('OK')
+})
 mongoose.connect(mongoDB)
 .then(async ()=>{
     console.log('Mongoose Connected')
