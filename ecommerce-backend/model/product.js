@@ -25,9 +25,14 @@ const ProductSchema = new mongoose.Schema({
     ref : 'Report',
   }]
 
-});
+}, { timestamps: true });
 
 ProductSchema.index({ name: 1 })
 ProductSchema.index({ category: 1 })
+ProductSchema.index({ category: 1, createdAt: -1 })
+ProductSchema.index({ seller: 1, createdAt: -1 })
+ProductSchema.index({ createdAt: -1 })
+ProductSchema.index({ price: 1 })
+ProductSchema.index({ 'rating.stars': -1 })
 
 module.exports = mongoose.model('Product', ProductSchema);

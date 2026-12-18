@@ -9,6 +9,45 @@ const fs = require("fs/promises");
 const path = require("path");
 const cloudinary = require("../config/cloudinary");
 const { getPublicIdFromUrl } = require("../utils/cloudinaryHelpers");
+const { CatalogQueryError, parseCatalogQuery } = require("../utils/catalogQuery");
+
+async function findCatalogProducts(parsedQuery) {
+  let productQuery = Product.find(parsedQuery.filter);
+  if (Object.keys(parsedQuery.sort).length > 0) {
+    productQuery = productQuery.sort(parsedQuery.sort);
+  }
+  if (parsedQuery.pagination) {
+    productQuery = productQuery
+      .skip(parsedQuery.pagination.skip)
+      .limit(parsedQuery.pagination.limit);
+  }
+
+  const [products, totalItems] = await Promise.all([
+    productQuery.lean(),
+    parsedQuery.pagination
+      ? Product.countDocuments(parsedQuery.filter)
+      : Promise.resolve(undefined),
+  ]);
+  const response = { data: products };
+
+  if (parsedQuery.pagination) {
+    response.pagination = {
+      page: parsedQuery.pagination.page,
+      limit: parsedQuery.pagination.limit,
+      totalItems,
+      totalPages: Math.ceil(totalItems / parsedQuery.pagination.limit),
+    };
+  }
+  return response;
+}
+
+function handleCatalogError(res, error, message) {
+  if (error instanceof CatalogQueryError) {
+    return res.status(422).json({ errors: [{ msg: error.message }] });
+  }
+  console.error(message, error);
+  return res.status(500).json({ errors: [{ msg: message }] });
+}
 
 const deleteFiles = async (filePaths = []) => {
   await Promise.all(
@@ -44,56 +83,31 @@ const deleteFiles = async (filePaths = []) => {
 
 
 
-// Live search-as-you-type. Prefix-anchored (^) + a case-insensitive
-// collation so Mongo can actually use the indexes on `name`/`category`
-// instead of scanning the whole collection on every keystroke — this is
-// the part that makes it viable at scale, not just correct.
-// `limit` lets the same endpoint serve both the small autocomplete
-// dropdown (limit=6) and the full results grid (limit=30) from the Header
 exports.getProduct = async (req, res) => {
   try {
-    const products = await Product.find();
-    return res.status(200).json({ data: products });
+    const parsedQuery = parseCatalogQuery(req.query);
+    const response = await findCatalogProducts(parsedQuery);
+    return res.status(200).json(response);
   } catch (error) {
-    console.log("Error While fetching products:", error);
-    return res
-      .status(500)
-      .json({ errors: [{ msg: "Failed to fetch products" }] });
+    return handleCatalogError(res, error, "Failed to fetch products");
   }
 };
 
 
-// Escapes regex special characters so a search for e.g. "C++" or "1.5L"
-// doesn't get interpreted as a broken regex pattern or, worse, one that's
-// expensive/dangerous to evaluate.
-function escapeRegex(str) {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
 exports.searchProducts = async (req, res) => {
   try {
-    const q = (req.query.q || "").trim();
-    const limit = Math.min(Number(req.query.limit) || 20, 50);
-
-    if (!q) {
+    if (
+      req.query.q === undefined ||
+      (typeof req.query.q === "string" && !req.query.q.trim())
+    ) {
       return res.status(200).json({ data: [] });
     }
 
-    const safeQuery = escapeRegex(q);
-    const prefixRegex = new RegExp("^" + safeQuery, "i");
-
-    const products = await Product.find({
-      $or: [{ name: prefixRegex }, { category: prefixRegex }],
-    })
-      .collation({ locale: "en", strength: 2 })
-      .limit(limit);
-
-    return res.status(200).json({ data: products });
+    const parsedQuery = parseCatalogQuery(req.query, { defaultLimit: 20 });
+    const response = await findCatalogProducts(parsedQuery);
+    return res.status(200).json(response);
   } catch (error) {
-    console.log("Error while searching products:", error);
-    return res
-      .status(500)
-      .json({ errors: [{ msg: "Failed to search products" }] });
+    return handleCatalogError(res, error, "Failed to search products");
   }
 };
 
@@ -183,22 +197,16 @@ exports.postProduct = async (req, res) => {
 
 exports.getProductByCategory = async (req, res) => {
   try {
-    const cat = req.params.cat;
-    const products = await Product.find({
-      category: { $regex: new RegExp(`^${escapeRegex(cat)}$`, "i") },
+    const parsedQuery = parseCatalogQuery({
+      ...req.query,
+      category: req.params.cat,
     });
-    return res.status(200).json({ data: products });
+    const response = await findCatalogProducts(parsedQuery);
+    return res.status(200).json(response);
   } catch (error) {
-    console.log("Error While fetching products:", error);
-    return res
-      .status(500)
-      .json({ errors: [{ msg: "Failed to fetch products" }] });
+    return handleCatalogError(res, error, "Failed to fetch products");
   }
 };
-
-function escapeRegex(str) {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
 
 exports.updateProduct = async (req, res) => {
   try {

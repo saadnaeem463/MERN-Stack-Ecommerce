@@ -50,4 +50,6 @@ const OrderSchema = new mongoose.Schema({
   timestamps: true,
 })
 
+OrderSchema.index({ user: 1, createdAt: -1 })
+
 module.exports = mongoose.model('Orders', OrderSchema)
