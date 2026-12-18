@@ -13,3 +13,16 @@ export function getImageUrl(path) {
   if (path.startsWith('/uploads')) return `${API_URL}${path}`
   return path
 }
+
+export function getResponsiveImageUrl(path, width) {
+  const imageUrl = getImageUrl(path)
+  const supportedWidths = [320, 480, 640, 960, 1280]
+  if (
+    !imageUrl ||
+    !/^https?:\/\/res\.cloudinary\.com\//i.test(imageUrl) ||
+    !supportedWidths.includes(width)
+  ) {
+    return imageUrl
+  }
+  return imageUrl.replace('/image/upload/', `/image/upload/f_auto,q_auto,w_${width},c_limit/`)
+}
