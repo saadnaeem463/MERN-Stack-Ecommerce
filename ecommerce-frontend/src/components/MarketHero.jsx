@@ -1,12 +1,13 @@
 import { ArrowUpRight, Heart, ShoppingBag, Star } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { useShop } from '@/context/ShopContext'
-import { getImageUrl } from '@/lib/getImageUrl'
+import { getResponsiveImageUrl } from '@/lib/getImageUrl'
 
 export function MarketHero({ product }) {
   const navigate = useNavigate()
   const { addToCart, wishlistIds, toggleWishlist, isLoggedIn, isAdmin } = useShop()
   const isWishlisted = wishlistIds.includes(product._id)
+  const productImage = product.image || product.images?.[0]
 
   async function handleAddToCart() {
     if (!isLoggedIn) {
@@ -66,7 +67,13 @@ export function MarketHero({ product }) {
         )}
       </div>
       <div className="relative order-1 min-h-[260px] overflow-hidden lg:order-2 lg:min-h-0">
-        <img src={getImageUrl(product.image)} alt={product.name} className="h-full w-full object-cover" />
+        <img
+          src={getResponsiveImageUrl(productImage, 960) || 'images/products/placeholder.png'}
+          srcSet={productImage ? [480, 640, 960, 1280].map((width) => `${getResponsiveImageUrl(productImage, width)} ${width}w`).join(', ') : undefined}
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          alt={product.name}
+          className="h-full w-full object-cover"
+        />
         <button
           type="button"
           onClick={() => navigate(`/product/${product._id}`)}

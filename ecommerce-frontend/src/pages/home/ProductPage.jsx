@@ -24,7 +24,7 @@ import {
 } from "@/services/service"
 import { useShop } from "@/context/ShopContext"
 import { API_URL } from "@/config/api"
-import { getImageUrl } from "@/lib/getImageUrl"
+import { getResponsiveImageUrl } from "@/lib/getImageUrl"
 import ChatWindow from "@/components/ChatWindow"
 import { ConfirmDialog } from "@/components/ConfirmDialog"
 import { Trash2 } from "lucide-react"
@@ -159,7 +159,7 @@ export default function ProductPage() {
     )
   }
 
-  const images = (product.images.length > 0 ? product.images : product.image ? [product.image] : []).map(getImageUrl)
+  const images = product.images.length > 0 ? product.images : product.image ? [product.image] : []
 
   const deliveryDate = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toLocaleDateString("en-US", {
     weekday: "long",
@@ -376,7 +376,9 @@ export default function ProductPage() {
             <div className="relative aspect-square overflow-hidden rounded-[2rem] bg-[#eee8dd]">
               {images.length > 0 ? (
                 <img
-                  src={images[selectedImage]}
+                  src={getResponsiveImageUrl(images[selectedImage], 960)}
+                  srcSet={[480, 640, 960, 1280].map((width) => `${getResponsiveImageUrl(images[selectedImage], width)} ${width}w`).join(", ")}
+                  sizes="(min-width: 1024px) 50vw, 100vw"
                   alt={`${product.name} — image ${selectedImage + 1}`}
                   className="h-full w-full object-cover"
                 />
@@ -395,7 +397,7 @@ export default function ProductPage() {
                     onClick={() => setSelectedImage(i)}
                     className={`h-16 w-16 shrink-0 snap-start overflow-hidden rounded-xl border-2 ${selectedImage === i ? "border-[#16352c]" : "border-transparent"}`}
                   >
-                    <img src={src} alt={`${product.name} thumbnail ${i + 1}`} className="h-full w-full object-cover" />
+                    <img src={getResponsiveImageUrl(src, 320)} alt={`${product.name} thumbnail ${i + 1}`} className="h-full w-full object-cover" loading="lazy" />
                   </button>
                 ))}
               </div>
