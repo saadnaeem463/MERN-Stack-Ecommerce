@@ -118,6 +118,50 @@ export const Header = () => {
   })
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains('dark'))
+  const menuTriggerRef = useRef(null)
+  const sidebarDialogRef = useRef(null)
+
+  useEffect(() => {
+    if (!sidebarOpen) return
+
+    const dialog = sidebarDialogRef.current
+    const trigger = menuTriggerRef.current
+    const getFocusableElements = () => Array.from(
+      dialog?.querySelectorAll('a[href], button:not([disabled]):not([tabindex="-1"]), input:not([disabled])') || []
+    )
+    getFocusableElements()[0]?.focus()
+
+    function handleDialogKeyDown(event) {
+      if (event.key === 'Escape') {
+        setSidebarOpen(false)
+        return
+      }
+
+      if (event.key !== 'Tab') return
+
+      const focusableElements = getFocusableElements()
+      const first = focusableElements[0]
+      const last = focusableElements[focusableElements.length - 1]
+      if (!first || !last) return
+
+      if (!dialog.contains(document.activeElement)) {
+        event.preventDefault()
+        ;(event.shiftKey ? last : first).focus()
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+
+    document.addEventListener('keydown', handleDialogKeyDown)
+    return () => {
+      document.removeEventListener('keydown', handleDialogKeyDown)
+      trigger?.focus()
+    }
+  }, [sidebarOpen])
 
   useEffect(() => {
     if (!isLoggedIn) return
@@ -186,7 +230,7 @@ export const Header = () => {
           className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-stone-800 transition hover:bg-[#f7f3ec] aria-selected:bg-[#f7f3ec]"
         >
           <img
-            src={getImageUrl(product.image || product.images?.[0]) || 'images/products/placeholder.png'}
+            src={getImageUrl(product.image || product.images?.[0]) || '/images/products/placeholder.svg'}
             alt=""
             className="h-9 w-9 shrink-0 rounded-lg object-cover"
           />
@@ -201,9 +245,10 @@ export const Header = () => {
 
   return (
     <>
-    <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-[#fffdfa]/95 backdrop-blur">
+    <header className="market-header sticky top-0 z-30 border-b">
       <div className="flex h-[70px] items-center gap-3 px-4 sm:gap-4 sm:px-6 lg:px-9">
         <button
+          ref={menuTriggerRef}
           onClick={() => setSidebarOpen(true)}
           aria-label="Open navigation"
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#16352c] transition hover:bg-stone-100 lg:hidden"
@@ -405,8 +450,11 @@ export const Header = () => {
     <AnimatePresence>
       {sidebarOpen && (
         <div className="fixed inset-0 z-40 flex lg:hidden">
-          <motion.div
-            className="absolute inset-0 bg-black/40"
+          <motion.button
+            type="button"
+            tabIndex={-1}
+            aria-label="Close navigation"
+            className="absolute inset-0 z-0 bg-black/40"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -414,7 +462,11 @@ export const Header = () => {
             onClick={() => setSidebarOpen(false)}
           />
           <motion.div
-            className="relative h-full w-64"
+            ref={sidebarDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site navigation"
+            className="relative z-10 h-full w-64"
             initial={{ x: '-100%' }}
             animate={{ x: 0 }}
             exit={{ x: '-100%' }}

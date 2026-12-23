@@ -13,6 +13,7 @@ import {
   Users,
   ClipboardList,
   ShieldAlert,
+  X,
 } from 'lucide-react'
 import { useShop } from '@/context/ShopContext'
 
@@ -58,15 +59,28 @@ export function Sidebar({ mobile = false, onNavigate }) {
   }
 
   const asideClassName = mobile
-    ? 'flex h-full w-full flex-col overflow-y-auto bg-[#16352c] px-4 py-7 text-[#e8eee4]'
-    : 'sticky top-[70px] hidden h-[calc(100vh-70px)] w-[248px] shrink-0 flex-col bg-[#16352c] px-4 py-7 text-[#e8eee4] lg:flex'
+    ? 'market-sidebar flex h-full w-full flex-col overflow-y-auto px-4 py-7 text-[#e8eee4]'
+    : 'market-sidebar sticky top-[70px] hidden h-[calc(100vh-70px)] w-[248px] shrink-0 flex-col px-4 py-7 text-[#e8eee4] lg:flex'
 
   return (
     <aside className={asideClassName}>
+      {mobile && (
+        <div className="mb-5 flex items-center justify-between border-b border-white/10 pb-4">
+          <span className="text-sm font-semibold">Market Hall</span>
+          <button
+            type="button"
+            onClick={onNavigate}
+            aria-label="Close navigation"
+            className="grid h-10 w-10 place-items-center rounded-lg text-[#e8eee4] transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#d3f26c]"
+          >
+            <X aria-hidden="true" className="h-5 w-5" />
+          </button>
+        </div>
+      )}
       {isAdmin ? (
         <div>
           <p className="px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-[#d9c29e]">Admin workspace</p>
-          <nav className="mt-3 space-y-1" aria-label="Admin management">
+          <nav className="market-sidebar__nav mt-3 space-y-1" aria-label="Admin management">
             {adminItems.map((item) => (
               <NavButton
                 key={item.to}
@@ -86,7 +100,7 @@ export function Sidebar({ mobile = false, onNavigate }) {
         <>
           <div>
             <p className="px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-[#9eb3a6]">Browse the hall</p>
-            <nav className="mt-3 space-y-1" aria-label="Browse products">
+            <nav className="market-sidebar__nav mt-3 space-y-1" aria-label="Browse products">
               {browseItems.map((item) => (
                 <NavButton
                   key={item.to}
@@ -102,7 +116,7 @@ export function Sidebar({ mobile = false, onNavigate }) {
           {isLoggedIn && (
             <div className="mt-8">
               <p className="px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-[#9eb3a6]">Your market</p>
-              <nav className="mt-3 space-y-1" aria-label="Your account">
+              <nav className="market-sidebar__nav mt-3 space-y-1" aria-label="Your account">
                 {accountItems.map((item) => (
                   <NavButton
                     key={item.to}
@@ -120,7 +134,7 @@ export function Sidebar({ mobile = false, onNavigate }) {
       )}
 
       {isLoggedIn && (
-        <div className="mt-auto border-t border-white/10 pt-5">
+        <div className="market-sidebar__account mt-auto border-t border-white/10 pt-5">
           <Link to="/profile" onClick={onNavigate} className="flex w-full items-center gap-3 rounded-xl p-2 text-left transition hover:bg-white/10">
             <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-[#d9c29e] text-xs font-bold text-[#16352c]">
               {user?.image ? (
@@ -156,8 +170,8 @@ function NavButton({ active, icon: Icon, label, count, onClick }) {
       type="button"
       onClick={onClick}
       className={
-        'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition ' +
-        (active ? 'bg-[#f1ecdf] font-semibold text-[#16352c]' : 'text-[#d9e1d8] hover:bg-white/10')
+        'market-sidebar__link flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition ' +
+        (active ? 'is-active font-semibold' : '')
       }
     >
       <Icon className="h-4 w-4" />
