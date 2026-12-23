@@ -152,7 +152,7 @@ export default function Conversations() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#fffdfa]">
+      <div className="market-page">
         <Header />
         <div className="flex min-h-[calc(100vh-70px)] items-center justify-center">
           <div className="flex items-center gap-3 text-stone-400">
@@ -165,7 +165,7 @@ export default function Conversations() {
   }
 
   return (
-    <div className="min-h-screen bg-[#fffdfa]">
+    <div className="market-page">
       <Header />
       <section className="mx-auto max-w-6xl px-4 pb-12 pt-7 sm:px-6 lg:px-8">
         <div className="mb-6 flex items-end justify-between gap-4">

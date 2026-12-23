@@ -8,7 +8,7 @@ import { useDebounce } from '@/hooks/useDebounce'
 import { searchProducts } from '@/services/service'
 import { getImageUrl } from '@/lib/getImageUrl'
 import { useShop } from '@/context/ShopContext'
-import { CircleUserRound, Menu, MessageCircle, PlusCircle, ReceiptText, Search, ShieldCheck, ShoppingBag } from 'lucide-react'
+import { CircleUserRound, Menu, MessageCircle, Moon, PlusCircle, ReceiptText, Search, ShieldCheck, ShoppingBag, Sun } from 'lucide-react'
 
 export const Header = () => {
 
@@ -23,6 +23,7 @@ export const Header = () => {
   const debouncedSearchTerm = useDebounce(searchTerm, 400)
   const [suggestions, setSuggestions] = useState([])
   const [showSuggestions, setShowSuggestions] = useState(false)
+  const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(0)
   const searchBoxRef = useRef(null)
   const hadSearch = useRef(false)
 
@@ -37,17 +38,14 @@ export const Header = () => {
     }
     hadSearch.current = true
     navigate(`/?q=${encodeURIComponent(trimmed)}`)
-  }, [debouncedSearchTerm])
+  }, [debouncedSearchTerm, navigate])
 
   // Small, separate fetch for the dropdown — same debounced value, same
   // /api/products/search endpoint, just a tighter limit than the full
   // results grid on the home page uses.
   useEffect(() => {
     const trimmed = debouncedSearchTerm.trim()
-    if (!trimmed) {
-      setSuggestions([])
-      return
-    }
+    if (!trimmed) return
 
     let cancelled = false
     searchProducts(trimmed, 6)
@@ -82,6 +80,29 @@ export const Header = () => {
     navigate(`/?q=${encodeURIComponent(trimmed)}`)
   }
 
+  function handleSearchKeyDown(event) {
+    if (event.key === 'Escape') {
+      setShowSuggestions(false)
+      return
+    }
+
+    if (!showSuggestions || suggestions.length === 0) {
+      if (event.key === 'Enter') handleSearchSubmit()
+      return
+    }
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      setActiveSuggestionIndex((index) => (index + 1) % suggestions.length)
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      setActiveSuggestionIndex((index) => (index - 1 + suggestions.length) % suggestions.length)
+    } else if (event.key === 'Enter') {
+      event.preventDefault()
+      handleSuggestionClick(suggestions[activeSuggestionIndex] || suggestions[0])
+    }
+  }
+
   function handleSuggestionClick(product) {
     setShowSuggestions(false)
     setSearchTerm(product.name)
@@ -96,6 +117,51 @@ export const Header = () => {
     }
   })
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains('dark'))
+  const menuTriggerRef = useRef(null)
+  const sidebarDialogRef = useRef(null)
+
+  useEffect(() => {
+    if (!sidebarOpen) return
+
+    const dialog = sidebarDialogRef.current
+    const trigger = menuTriggerRef.current
+    const getFocusableElements = () => Array.from(
+      dialog?.querySelectorAll('a[href], button:not([disabled]):not([tabindex="-1"]), input:not([disabled])') || []
+    )
+    getFocusableElements()[0]?.focus()
+
+    function handleDialogKeyDown(event) {
+      if (event.key === 'Escape') {
+        setSidebarOpen(false)
+        return
+      }
+
+      if (event.key !== 'Tab') return
+
+      const focusableElements = getFocusableElements()
+      const first = focusableElements[0]
+      const last = focusableElements[focusableElements.length - 1]
+      if (!first || !last) return
+
+      if (!dialog.contains(document.activeElement)) {
+        event.preventDefault()
+        ;(event.shiftKey ? last : first).focus()
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+
+    document.addEventListener('keydown', handleDialogKeyDown)
+    return () => {
+      document.removeEventListener('keydown', handleDialogKeyDown)
+      trigger?.focus()
+    }
+  }, [sidebarOpen])
 
   useEffect(() => {
     if (!isLoggedIn) return
@@ -124,7 +190,7 @@ export const Header = () => {
     setUnreadCount(0)
     try {
       localStorage.removeItem('unreadMessages')
-    } catch (err) {
+    } catch {
       // Safe to ignore — storage just won't be cleared this time.
     }
   }
@@ -134,15 +200,55 @@ export const Header = () => {
     navigate('/login')
   }
 
+  function toggleTheme() {
+    setIsDark((current) => {
+      const next = !current
+      document.documentElement.classList.toggle('dark', next)
+      try {
+        localStorage.setItem('market-hall-theme', next ? 'dark' : 'light')
+      } catch {
+        // The current page still changes theme when storage is disabled.
+      }
+      return next
+    })
+  }
+
   const initials = user
     ? `${(user.firstName || '')[0] || ''}${(user.lastName || '')[0] || ''}`.toUpperCase()
     : ''
+  const suggestionList = (listId) => showSuggestions && suggestions.length > 0 && (
+    <div id={listId} role="listbox" className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-[0_14px_40px_rgba(71,57,35,0.1)]">
+      {suggestions.map((product, index) => (
+        <button
+          key={product._id}
+          id={`${listId}-option-${product._id}`}
+          role="option"
+          tabIndex={-1}
+          aria-selected={index === activeSuggestionIndex}
+          type="button"
+          onClick={() => handleSuggestionClick(product)}
+          className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-stone-800 transition hover:bg-[#f7f3ec] aria-selected:bg-[#f7f3ec]"
+        >
+          <img
+            src={getImageUrl(product.image || product.images?.[0]) || '/images/products/placeholder.svg'}
+            alt=""
+            className="h-9 w-9 shrink-0 rounded-lg object-cover"
+          />
+          <span className="flex-1 truncate font-medium">{product.name}</span>
+          <span className="shrink-0 rounded-full bg-[#f7f3ec] px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[#8f552c]">
+            {product.category}
+          </span>
+        </button>
+      ))}
+    </div>
+  )
 
   return (
     <>
-    <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-[#fffdfa]/95 backdrop-blur">
+    <header className="market-header sticky top-0 z-30 border-b">
       <div className="flex h-[70px] items-center gap-3 px-4 sm:gap-4 sm:px-6 lg:px-9">
         <button
+          ref={menuTriggerRef}
           onClick={() => setSidebarOpen(true)}
           aria-label="Open navigation"
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#16352c] transition hover:bg-stone-100 lg:hidden"
@@ -168,7 +274,7 @@ export const Header = () => {
           <span className="h-9 w-9 shrink-0 sm:hidden" />
         )}
 
-        <Link to="/" className="font-display text-2xl tracking-tight text-[#16352c] sm:text-3xl">
+        <Link to="/" className="whitespace-nowrap font-display text-xl tracking-tight text-[#16352c] sm:text-3xl">
           Market Hall<span className="text-[#b27035]">.</span>
         </Link>
 
@@ -176,44 +282,29 @@ export const Header = () => {
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
           <input
             type="search"
+            role="combobox"
+            aria-label="Search products"
+            aria-autocomplete="list"
+            aria-haspopup="listbox"
+            aria-expanded={showSuggestions && suggestions.length > 0}
+            aria-controls={showSuggestions && suggestions.length > 0 ? 'market-search-suggestions' : undefined}
+            aria-activedescendant={showSuggestions && suggestions[activeSuggestionIndex] ? `market-search-suggestions-option-${suggestions[activeSuggestionIndex]._id}` : undefined}
             value={searchTerm}
             onChange={(e) => {
               setSearchTerm(e.target.value)
               setShowSuggestions(true)
+              setActiveSuggestionIndex(0)
+              if (!e.target.value.trim()) setSuggestions([])
             }}
             onFocus={() => {
               if (searchTerm.trim()) setShowSuggestions(true)
             }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') handleSearchSubmit()
-              if (e.key === 'Escape') setShowSuggestions(false)
-            }}
+            onKeyDown={handleSearchKeyDown}
             placeholder="Search the hall"
             className="w-full rounded-full border border-stone-200 bg-[#f7f3ec] py-2.5 pl-11 pr-4 text-sm text-stone-800 outline-none transition placeholder:text-stone-400 focus:border-[#b27035] focus:bg-white focus:ring-2 focus:ring-[#e7cba9]"
           />
 
-          {showSuggestions && suggestions.length > 0 && (
-            <div className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-[0_14px_40px_rgba(71,57,35,0.1)]">
-              {suggestions.map((product) => (
-                <button
-                  key={product._id}
-                  type="button"
-                  onClick={() => handleSuggestionClick(product)}
-                  className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-stone-800 transition hover:bg-[#f7f3ec]"
-                >
-                  <img
-                    src={getImageUrl(product.image || product.images?.[0]) || 'images/products/placeholder.png'}
-                    alt={product.name}
-                    className="h-9 w-9 shrink-0 rounded-lg object-cover"
-                  />
-                  <span className="flex-1 truncate font-medium">{product.name}</span>
-                  <span className="shrink-0 rounded-full bg-[#f7f3ec] px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[#8f552c]">
-                    {product.category}
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
+          {suggestionList('market-search-suggestions')}
         </div>
 
         {isLoggedIn && !isAdmin && (
@@ -244,6 +335,16 @@ export const Header = () => {
             <span className="hidden xl:inline">Admin</span>
           </Link>
         )}
+
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
+          aria-pressed={isDark}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#16352c] transition hover:bg-[#f7f3ec] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b27035]"
+        >
+          {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+        </button>
 
         {isLoggedIn && <NotificationBell />}
 
@@ -280,7 +381,7 @@ export const Header = () => {
 
         {!isLoggedIn && (
           <>
-            <Link to="/signup" className="rounded-full px-3 py-2 text-sm font-semibold text-[#16352c] transition hover:bg-[#f7f3ec]">
+            <Link to="/signup" className="hidden rounded-full px-3 py-2 text-sm font-semibold text-[#16352c] transition hover:bg-[#f7f3ec] sm:inline-flex">
               Signup
             </Link>
             <Link to="/login" className="rounded-full bg-[#16352c] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#24483c]">
@@ -320,12 +421,28 @@ export const Header = () => {
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
           <input
             type="search"
+            role="combobox"
+            aria-label="Search products"
+            aria-autocomplete="list"
+            aria-haspopup="listbox"
+            aria-expanded={showSuggestions && suggestions.length > 0}
+            aria-controls={showSuggestions && suggestions.length > 0 ? 'mobile-market-search-suggestions' : undefined}
+            aria-activedescendant={showSuggestions && suggestions[activeSuggestionIndex] ? `mobile-market-search-suggestions-option-${suggestions[activeSuggestionIndex]._id}` : undefined}
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter') handleSearchSubmit() }}
+            onChange={(e) => {
+              setSearchTerm(e.target.value)
+              setShowSuggestions(true)
+              setActiveSuggestionIndex(0)
+              if (!e.target.value.trim()) setSuggestions([])
+            }}
+            onFocus={() => {
+              if (searchTerm.trim()) setShowSuggestions(true)
+            }}
+            onKeyDown={handleSearchKeyDown}
             placeholder="Search the hall"
             className="w-full rounded-full border border-stone-200 bg-[#f7f3ec] py-2.5 pl-11 pr-4 text-sm text-stone-800 outline-none focus:border-[#b27035]"
           />
+          {suggestionList('mobile-market-search-suggestions')}
         </div>
       </div>
 
@@ -333,8 +450,11 @@ export const Header = () => {
     <AnimatePresence>
       {sidebarOpen && (
         <div className="fixed inset-0 z-40 flex lg:hidden">
-          <motion.div
-            className="absolute inset-0 bg-black/40"
+          <motion.button
+            type="button"
+            tabIndex={-1}
+            aria-label="Close navigation"
+            className="absolute inset-0 z-0 bg-black/40"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -342,7 +462,11 @@ export const Header = () => {
             onClick={() => setSidebarOpen(false)}
           />
           <motion.div
-            className="relative h-full w-64"
+            ref={sidebarDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site navigation"
+            className="relative z-10 h-full w-64"
             initial={{ x: '-100%' }}
             animate={{ x: 0 }}
             exit={{ x: '-100%' }}

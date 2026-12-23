@@ -1,5 +1,15 @@
 import { API_URL } from '@/config/api'
 
+function catalogQueryString(filters = {}) {
+    const params = new URLSearchParams()
+    Object.entries(filters).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && value !== '') {
+            params.set(key, String(value))
+        }
+    })
+    return params.toString()
+}
+
 export async function postRegisterUser(user) {
     try {
         const response = await fetch(`${API_URL}/api/auth/signup`, {
@@ -95,9 +105,10 @@ export async function postLoginUser(user) {
     }
 }
 
-export async function fetchProducts(retries = 2){
+export async function fetchProducts(retries = 2, filters = {}){
     try {
-        const response = await fetch(`${API_URL}/api/products`,{
+        const query = catalogQueryString(filters)
+        const response = await fetch(`${API_URL}/api/products${query ? `?${query}` : ''}`,{
             method : 'GET',
             headers : {
                 "Content-Type"  : "application/json"
@@ -118,7 +129,7 @@ export async function fetchProducts(retries = 2){
         // showing an error to the user on the very first blip.
         if (retries > 0) {
             await new Promise((resolve) => setTimeout(resolve, 1200))
-            return fetchProducts(retries - 1)
+            return fetchProducts(retries - 1, filters)
         }
         throw err
     }
@@ -641,9 +652,10 @@ export async function getMyNotifications(){
         }
     }
 
-export async function getProductsByCategory(category){
+export async function getProductsByCategory(category, filters = {}){
     try{
-        const response = await fetch(`${API_URL}/api/products/category/${category}`, {   // ← updated path
+        const query = catalogQueryString(filters)
+        const response = await fetch(`${API_URL}/api/products/category/${encodeURIComponent(category)}${query ? `?${query}` : ''}`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json'
@@ -887,8 +899,8 @@ export async function resolveReport(reportId){
 // Live search-as-you-type. `limit` controls how many results come back —
 // pass a small number (~6) for a header autocomplete dropdown, or a
 // larger one for a full results grid.
-export async function searchProducts(query, limit = 20){
-    const params = new URLSearchParams({ q: query, limit })
+export async function searchProducts(query, limit = 20, filters = {}){
+    const params = new URLSearchParams(catalogQueryString({ ...filters, q: query, limit }))
     const response = await fetch(`${API_URL}/api/products/search?${params.toString()}`, {
         method: 'GET',
         headers: {

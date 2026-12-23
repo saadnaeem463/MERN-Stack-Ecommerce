@@ -1,12 +1,13 @@
 import { Header } from '../../components/Header'
 import { Sidebar } from '../../components/Sidebar'
 import { MarketHero } from '../../components/MarketHero'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSearchParams, Link } from 'react-router'
-import { Filter, PlusCircle, Sparkles } from 'lucide-react'
+import { AlertCircle, Filter, PlusCircle, Sparkles } from 'lucide-react'
 import ProductGrid from './ProductGrid'
 import { fetchProducts, searchProducts } from '@/services/service'
 import { useShop } from '@/context/ShopContext'
+import { useDebounce } from '@/hooks/useDebounce'
 
 const categories = ['Electronics', 'Clothings', 'Furniture', 'Sports', 'Kitchen']
 
@@ -16,110 +17,194 @@ const HomePage = () => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [activeCategory, setActiveCategory] = useState('all')
+  const [minPrice, setMinPrice] = useState('')
+  const [maxPrice, setMaxPrice] = useState('')
+  const [minRating, setMinRating] = useState('')
+  const [inStock, setInStock] = useState(false)
+  const [sort, setSort] = useState('newest')
+  const [page, setPage] = useState(1)
+  const [pagination, setPagination] = useState(null)
+  const [retryKey, setRetryKey] = useState(0)
   const [searchParams] = useSearchParams()
   const query = searchParams.get('q') || ''
-
-  // Runs the full catalog fetch when there's no active search, and the
-  // real backend search (same endpoint the Header dropdown uses, just a
-  // bigger limit) when there is — no client-side filtering of the whole
-  // catalog anymore.
-  const fetchHomeData = async (currentQuery) => {
-    try {
-      setLoading(true)
-      setError(null)
-      const response = currentQuery
-        ? await searchProducts(currentQuery, 30)
-        : await fetchProducts()
-      setProducts(response.data || [])
-    } catch (err) {
-      setError(err.message || 'Failed to load products')
-      setProducts([])
-    } finally {
-      setLoading(false)
-    }
-  }
+  const debouncedMinPrice = useDebounce(minPrice)
+  const debouncedMaxPrice = useDebounce(maxPrice)
 
   useEffect(() => {
-    fetchHomeData(query)
-  }, [query])
+    let cancelled = false
+    const filters = {
+      page,
+      limit: 24,
+      category: activeCategory === 'all' ? undefined : activeCategory,
+      minPrice: debouncedMinPrice || undefined,
+      maxPrice: debouncedMaxPrice || undefined,
+      minRating: minRating || undefined,
+      inStock: inStock ? true : undefined,
+      sort,
+    }
+
+    async function loadProducts() {
+      setLoading(true)
+      setError(null)
+      try {
+        const response = query
+          ? await searchProducts(query, 24, filters)
+          : await fetchProducts(2, filters)
+        if (cancelled) return
+        setProducts(response.data || [])
+        setPagination(response.pagination || null)
+      } catch (err) {
+        if (cancelled) return
+        console.error('Failed to load marketplace products:', err)
+        setError('Check your connection and try again in a moment.')
+        setProducts([])
+        setPagination(null)
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+
+    loadProducts()
+    return () => {
+      cancelled = true
+    }
+  }, [query, activeCategory, debouncedMinPrice, debouncedMaxPrice, minRating, inStock, sort, page, retryKey])
+
+  function updateFilter(setter) {
+    return (event) => {
+      setter(event.target.value)
+      setPage(1)
+    }
+  }
 
   const handleProductDeleted = (productId) => {
     setProducts((prev) => prev.filter((p) => (p._id || p.id) !== productId))
   }
 
-  const visibleProducts = useMemo(() => {
-    if (activeCategory === 'all') return products
-    return products.filter((p) => p.category === activeCategory)
-  }, [products, activeCategory])
-
-  const showHero = activeCategory === 'all' && !query && products.length > 0
+  const showHero = page === 1 && activeCategory === 'all' && !query && !minPrice && !maxPrice && !minRating && !inStock && products.length > 0
+  const CatalogHeading = showHero ? 'h2' : 'h1'
 
   return (
-    <div className="min-h-screen w-full bg-[#fffdfa] text-stone-900">
+    <div className="market-page w-full">
       <Header />
       <div className="flex flex-col lg:flex-row">
         <Sidebar />
-        <main className="min-w-0 flex-1 px-4 py-7 sm:px-7 lg:px-10 lg:py-10">
-          <div className="mx-auto max-w-7xl">
+        <main className="min-w-0 flex-1 px-4 py-6 sm:px-7 lg:px-10 lg:py-8">
+          <div className="mx-auto max-w-[88rem]">
             {showHero && <MarketHero product={products[0]} />}
 
-            <section id="catalog" className={showHero ? 'mt-12' : 'mt-0'} aria-labelledby="catalog-heading">
+            <section id="catalog" className={showHero ? 'market-catalog mt-10' : 'market-catalog'} aria-labelledby="catalog-heading">
               <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#b27035]">
-                    {query ? 'Search results' : activeCategory === 'all' ? 'The market hall' : activeCategory}
+                  <p className="market-catalog__eyebrow">
+                    {query ? 'THE SEARCH IS ON' : activeCategory === 'all' ? 'A GOOD PLACE TO START' : `THE ${activeCategory.toUpperCase()} EDIT`}
                   </p>
-                  <h1 id="catalog-heading" className="mt-2 font-display text-4xl leading-none text-[#16352c] sm:text-5xl">
-                    {query ? `Results for "${query}"` : activeCategory === 'all' ? 'Fresh finds for your everyday' : activeCategory}
-                  </h1>
-                  <p className="mt-3 max-w-xl text-sm leading-6 text-stone-500">
-                    A considered mix of useful objects, well made and ready to ship.
+                  <CatalogHeading id="catalog-heading" className="market-catalog__title">
+                    {query ? `Results for “${query}”` : activeCategory === 'all' ? 'Good things, found here.' : `${activeCategory}, with taste.`}
+                  </CatalogHeading>
+                  <p className="market-catalog__description">
+                    Useful, lovely things from independent sellers. Find the piece that feels like yours.
                   </p>
                 </div>
                 {isLoggedIn && !isAdmin && (
                   <Link
                     to="/add-product"
-                    className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#16352c] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#24483c]"
+                    className="market-catalog__sell inline-flex shrink-0 items-center gap-2"
                   >
                     <PlusCircle className="h-4 w-4" /> Sell a piece
                   </Link>
                 )}
               </div>
 
-              {!query && (
-                <div className="mt-8 flex flex-wrap items-center gap-2" aria-label="Filter collection">
+              <div className="market-category-filter mt-7" aria-label="Filter collection">
                   <button
                     type="button"
-                    onClick={() => setActiveCategory('all')}
+                    aria-pressed={activeCategory === 'all'}
+                    onClick={() => { setActiveCategory('all'); setPage(1) }}
                     className={
-                      'rounded-full px-4 py-2 text-sm font-semibold transition ' +
-                      (activeCategory === 'all' ? 'bg-[#16352c] text-white' : 'bg-[#eee7dc] text-[#5c554d] hover:bg-[#e3d9c9]')
+                      'market-category-filter__button ' +
+                      (activeCategory === 'all' ? 'is-active' : '')
                     }
                   >
-                    All things
+                    Everything
                   </button>
                   {categories.map((category) => (
                     <button
                       key={category}
                       type="button"
-                      onClick={() => setActiveCategory(category)}
+                      aria-pressed={activeCategory === category}
+                      onClick={() => { setActiveCategory(category); setPage(1) }}
                       className={
-                        'rounded-full px-4 py-2 text-sm font-semibold transition ' +
-                        (activeCategory === category ? 'bg-[#16352c] text-white' : 'bg-[#eee7dc] text-[#5c554d] hover:bg-[#e3d9c9]')
+                        'market-category-filter__button ' +
+                        (activeCategory === category ? 'is-active' : '')
                       }
                     >
                       {category}
                     </button>
                   ))}
-                  <span className="ml-auto hidden items-center gap-2 text-xs font-medium text-stone-400 sm:flex">
-                    <Filter className="h-3.5 w-3.5" /> {visibleProducts.length} pieces
+                  <span className="market-catalog__count ml-auto hidden items-center gap-2 sm:flex">
+                    <Filter className="h-3.5 w-3.5" /> {pagination?.totalItems ?? products.length} pieces
                   </span>
+              </div>
+
+              <div className="market-filter-panel mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_1fr_auto] xl:items-end">
+                <label className="grid gap-1.5 text-xs font-semibold text-stone-600" htmlFor="minimum-price">
+                  Minimum price
+                  <input id="minimum-price" type="number" min="0" step="0.01" value={minPrice} onChange={(event) => { setMinPrice(event.target.value); setPage(1) }} placeholder="$0" className="h-10 rounded-lg border border-stone-200 bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b27035]" />
+                </label>
+                <label className="grid gap-1.5 text-xs font-semibold text-stone-600" htmlFor="maximum-price">
+                  Maximum price
+                  <input id="maximum-price" type="number" min="0" step="0.01" value={maxPrice} onChange={(event) => { setMaxPrice(event.target.value); setPage(1) }} placeholder="No limit" className="h-10 rounded-lg border border-stone-200 bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b27035]" />
+                </label>
+                <label className="grid gap-1.5 text-xs font-semibold text-stone-600" htmlFor="minimum-rating">
+                  Minimum rating
+                  <select id="minimum-rating" value={minRating} onChange={updateFilter(setMinRating)} className="h-10 rounded-lg border border-stone-200 bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b27035]">
+                    <option value="">Any rating</option>
+                    <option value="3">3 stars and up</option>
+                    <option value="4">4 stars and up</option>
+                    <option value="4.5">4.5 stars and up</option>
+                  </select>
+                </label>
+                <label className="grid gap-1.5 text-xs font-semibold text-stone-600" htmlFor="catalog-sort">
+                  Sort by
+                  <select id="catalog-sort" value={sort} onChange={updateFilter(setSort)} className="h-10 rounded-lg border border-stone-200 bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b27035]">
+                    <option value="newest">Recently added</option>
+                    <option value="price_asc">Price: low to high</option>
+                    <option value="price_desc">Price: high to low</option>
+                    <option value="rating">Top rated</option>
+                  </select>
+                </label>
+                <label className="flex min-h-10 items-center gap-2 text-sm font-medium text-stone-700">
+                  <input type="checkbox" checked={inStock} onChange={(event) => { setInStock(event.target.checked); setPage(1) }} className="h-4 w-4 accent-[#16352c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b27035]" />
+                  In stock
+                </label>
+              </div>
+
+              {loading && (
+                <div className="mt-8" role="status" aria-busy="true" aria-label="Loading products">
+                  <span className="sr-only">Loading products</span>
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    {Array.from({ length: 8 }, (_, index) => (
+                      <div key={index} className="animate-pulse">
+                        <div className="aspect-[4/4.7] rounded-3xl bg-stone-200" />
+                        <div className="mt-4 h-4 w-3/4 rounded bg-stone-200" />
+                        <div className="mt-2 h-4 w-1/3 rounded bg-stone-200" />
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
-
-              {loading && <p className="mt-10 text-center text-stone-500">Loading products...</p>}
-              {error && <p className="mt-10 text-center text-red-600">Error: {error}</p>}
-              {!loading && !error && visibleProducts.length === 0 && (
+              {error && (
+                <div className="market-error mt-8" role="alert">
+                  <AlertCircle aria-hidden="true" className="mx-auto h-6 w-6" />
+                  <p className="mt-2 font-semibold">We couldn’t load the market.</p>
+                  <p className="mt-1 text-sm">{error}</p>
+                  <button type="button" onClick={() => setRetryKey((key) => key + 1)} className="market-error__retry mt-4">
+                    Try again
+                  </button>
+                </div>
+              )}
+              {!loading && !error && products.length === 0 && (
                 <div className="mt-8 flex min-h-[280px] flex-col items-center justify-center rounded-[2rem] border border-dashed border-[#d8cec0] bg-[#f7f3ec] px-6 text-center">
                   <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#e7ded1] text-[#b27035]">
                     <Sparkles className="h-5 w-5" />
@@ -130,8 +215,23 @@ const HomePage = () => {
                   </p>
                 </div>
               )}
-              {!loading && !error && visibleProducts.length > 0 && (
-                <ProductGrid products={visibleProducts} onDeleted={handleProductDeleted} />
+              {!loading && !error && products.length > 0 && (
+                <>
+                  <ProductGrid products={products} onDeleted={handleProductDeleted} />
+                  {pagination && pagination.totalPages > 1 && (
+                    <nav className="mt-10 flex items-center justify-center gap-4" aria-label="Product pages">
+                      <button type="button" disabled={page <= 1} onClick={() => setPage((current) => current - 1)} className="rounded-full border border-stone-300 px-4 py-2 text-sm font-semibold text-stone-700 transition hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b27035] disabled:cursor-not-allowed disabled:opacity-50">
+                        Previous
+                      </button>
+                      <span className="text-sm text-stone-600" aria-live="polite">
+                        Page {pagination.page} of {pagination.totalPages}
+                      </span>
+                      <button type="button" disabled={page >= pagination.totalPages} onClick={() => setPage((current) => current + 1)} className="rounded-full border border-stone-300 px-4 py-2 text-sm font-semibold text-stone-700 transition hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b27035] disabled:cursor-not-allowed disabled:opacity-50">
+                        Next
+                      </button>
+                    </nav>
+                  )}
+                </>
               )}
             </section>
           </div>

@@ -94,9 +94,9 @@ const ProductForm = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#fffdfa]">
+      <div className="market-page">
         <Header cart={[]} />
-        <main className="flex min-h-screen items-center justify-center px-4 pt-[110px]">
+        <main className="flex min-h-[calc(100vh-70px)] items-center justify-center px-4 pt-10">
           <p className="text-sm text-stone-500">Loading product...</p>
         </main>
       </div>
@@ -107,7 +107,7 @@ const ProductForm = () => {
     <div className="min-h-screen bg-[#fffdfa]">
       <Header cart={[]} />
 
-      <main className="px-4 pt-[110px] pb-16 sm:px-6 lg:px-8">
+      <main className="px-4 pt-10 pb-16 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-3xl">
           {error.length > 0 && (
             <div className="mb-4 rounded-2xl bg-rose-50 p-4 text-center text-rose-700">

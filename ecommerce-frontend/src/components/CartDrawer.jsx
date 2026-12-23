@@ -82,7 +82,7 @@ export function CartDrawer() {
                     return (
                       <article key={product._id} className="flex gap-4">
                         <img
-                          src={getImageUrl(product.image) || 'images/products/placeholder.png'}
+                          src={getImageUrl(product.image) || '/images/products/placeholder.svg'}
                           alt={product.name}
                           className="h-20 w-20 rounded-xl object-cover"
                         />

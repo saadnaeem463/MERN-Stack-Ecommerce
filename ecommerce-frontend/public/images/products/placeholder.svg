@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" fill="none">
+  <rect width="640" height="640" rx="32" fill="#E9EEE5"/>
+  <circle cx="320" cy="320" r="205" fill="#DCE5D8"/>
+  <circle cx="320" cy="320" r="156" stroke="#B8C9B6" stroke-width="2"/>
+  <path d="M253 251h134l-11 184c-1 20-17 35-37 35h-38c-20 0-36-15-37-35l-11-184Z" fill="#F7F8F3" stroke="#476148" stroke-width="6"/>
+  <path d="M241 240c0-7 6-13 13-13h132c7 0 13 6 13 13v13H241v-13Z" fill="#476148"/>
+  <path d="M285 226c1-52 27-87 61-115M326 213c7-41 35-68 70-79" stroke="#476148" stroke-linecap="round" stroke-width="7"/>
+  <path d="M340 121c-33 2-53 19-58 52 33 0 53-18 58-52ZM397 134c-4 32-24 50-57 53 4-33 24-51 57-53Z" fill="#9CBF76"/>
+  <path d="M280 301h79" stroke="#DCE5D8" stroke-linecap="round" stroke-width="7"/>
+  <text x="320" y="536" fill="#476148" font-family="Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="3" text-anchor="middle">MARKET HALL</text>
+</svg>

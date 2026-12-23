@@ -24,7 +24,7 @@ import {
 } from "@/services/service"
 import { useShop } from "@/context/ShopContext"
 import { API_URL } from "@/config/api"
-import { getImageUrl } from "@/lib/getImageUrl"
+import { getResponsiveImageUrl } from "@/lib/getImageUrl"
 import ChatWindow from "@/components/ChatWindow"
 import { ConfirmDialog } from "@/components/ConfirmDialog"
 import { Trash2 } from "lucide-react"
@@ -143,23 +143,23 @@ export default function ProductPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#fffdfa]">
+      <div className="market-page">
         <Header />
-        <div className="mx-auto max-w-6xl px-6 pt-[110px] pb-16 text-center text-stone-400">Loading piece...</div>
+        <div className="mx-auto max-w-6xl px-6 pt-10 pb-16 text-center text-stone-400">Loading piece...</div>
       </div>
     )
   }
 
   if (!product) {
     return (
-      <div className="min-h-screen bg-[#fffdfa]">
+      <div className="market-page">
         <Header />
-        <p className="pt-[110px] text-center text-stone-500">Product not found.</p>
+        <p className="pt-10 text-center text-stone-500">Product not found.</p>
       </div>
     )
   }
 
-  const images = (product.images.length > 0 ? product.images : product.image ? [product.image] : []).map(getImageUrl)
+  const images = product.images.length > 0 ? product.images : product.image ? [product.image] : []
 
   const deliveryDate = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toLocaleDateString("en-US", {
     weekday: "long",
@@ -289,10 +289,10 @@ export default function ProductPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#fffdfa]">
+    <div className="market-page">
       <Header />
 
-      <div className="mx-auto max-w-6xl px-4 pt-[110px] pb-16 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-6 lg:px-8">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <nav className="flex items-center gap-2 text-xs text-stone-400">
             <Link to="/" className="hover:text-[#16352c]">Home</Link>
@@ -376,7 +376,9 @@ export default function ProductPage() {
             <div className="relative aspect-square overflow-hidden rounded-[2rem] bg-[#eee8dd]">
               {images.length > 0 ? (
                 <img
-                  src={images[selectedImage]}
+                  src={getResponsiveImageUrl(images[selectedImage], 960)}
+                  srcSet={[480, 640, 960, 1280].map((width) => `${getResponsiveImageUrl(images[selectedImage], width)} ${width}w`).join(", ")}
+                  sizes="(min-width: 1024px) 50vw, 100vw"
                   alt={`${product.name} — image ${selectedImage + 1}`}
                   className="h-full w-full object-cover"
                 />
@@ -395,7 +397,7 @@ export default function ProductPage() {
                     onClick={() => setSelectedImage(i)}
                     className={`h-16 w-16 shrink-0 snap-start overflow-hidden rounded-xl border-2 ${selectedImage === i ? "border-[#16352c]" : "border-transparent"}`}
                   >
-                    <img src={src} alt={`${product.name} thumbnail ${i + 1}`} className="h-full w-full object-cover" />
+                    <img src={getResponsiveImageUrl(src, 320)} alt={`${product.name} thumbnail ${i + 1}`} className="h-full w-full object-cover" loading="lazy" />
                   </button>
                 ))}
               </div>

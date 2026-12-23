@@ -31,9 +31,9 @@ const OrderPage = () => {
   }, [user])
 
   return (
-    <div className="min-h-screen bg-[#fffdfa]">
+    <div className="market-page">
       <Header />
-      <div className="mx-auto max-w-5xl px-4 pt-[110px] pb-16 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl px-4 pt-10 pb-16 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#b27035]">Your market ledger</p>
@@ -97,7 +97,7 @@ const OrderPage = () => {
                     {order.items.map((item) => (
                       <div key={item.product?._id || item.name} className="flex items-center gap-4">
                         <img
-                          src={getImageUrl(item.image) || 'images/products/placeholder.png'}
+                          src={getImageUrl(item.image) || '/images/products/placeholder.svg'}
                           alt={item.name}
                           className="h-16 w-16 rounded-xl object-cover"
                         />

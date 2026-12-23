@@ -37,7 +37,7 @@ const Users = () => {
   return (
     <>
       <Header cart={{ quantity: 0 }} />
-      <div className="pt-[110px] pb-16 px-4 sm:px-6 lg:px-8">
+      <main className="market-page px-4 pt-10 pb-16 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-6xl">
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div>
@@ -120,7 +120,7 @@ const Users = () => {
             </div>
           )}
         </div>
-      </div>
+      </main>
     </>
   )
 }

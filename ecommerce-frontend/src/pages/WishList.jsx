@@ -51,9 +51,9 @@ const WishList = () => {
     }
 
     return (
-        <div className="min-h-screen bg-[#fffdfa]">
+        <div className="market-page">
             <Header cart={{ quantity: 0 }} />
-            <main className="mx-auto max-w-7xl px-4 pt-[110px] pb-16 sm:px-6 lg:px-8">
+            <main className="mx-auto max-w-7xl px-4 pt-10 pb-16 sm:px-6 lg:px-8">
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#b27035]">Your market</p>
                 <h1 className="mt-2 font-display text-4xl leading-none text-[#16352c] sm:text-5xl">My Wishlist</h1>
                 <p className="mt-3 max-w-xl text-sm leading-6 text-stone-500">Saved products you want to revisit later.</p>
@@ -81,7 +81,7 @@ const WishList = () => {
                                 className="relative aspect-square cursor-pointer overflow-hidden rounded-[1.5rem] bg-[#eee8dd]"
                             >
                                 <img
-                                    src={getImageUrl(product.image) || 'images/products/placeholder.png'}
+                                    src={getImageUrl(product.image) || '/images/products/placeholder.svg'}
                                     alt={product.name}
                                     className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
                                 />

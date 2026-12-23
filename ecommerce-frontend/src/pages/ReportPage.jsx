@@ -105,9 +105,9 @@ const ReportsPage = () => {
   }
 
   return (
-    <>
+    <div className="market-page min-h-screen">
       <Header cart={{ quantity: 0 }} />
-      <div className="pt-[110px] pb-16 px-4 sm:px-6 lg:px-8">
+      <main className="px-4 pt-10 pb-16 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-5xl">
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#b27035]">Market Hall operations</p>
           <h1 className="mt-2 font-display text-4xl leading-none text-[#16352c] sm:text-5xl">Reports needing care.</h1>
@@ -184,8 +184,8 @@ const ReportsPage = () => {
             </div>
           )}
         </div>
-      </div>
-    </>
+      </main>
+    </div>
   )
 }
 
