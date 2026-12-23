@@ -120,7 +120,7 @@ const ProfilePage = () => {
 
     if (isLoading) {
         return (
-            <div className="min-h-screen bg-[#fffdfa]">
+            <div className="market-page">
                 <Header />
                 <div className="mx-auto max-w-6xl px-4 pt-16 text-center text-stone-500 sm:px-6 lg:px-8">Loading profile...</div>
             </div>
@@ -128,7 +128,7 @@ const ProfilePage = () => {
     }
 
     return (
-        <div className="min-h-screen bg-[#fffdfa]">
+        <div className="market-page">
             <Header />
 
             <section className="mx-auto max-w-6xl px-4 pb-12 pt-9 sm:px-6 lg:px-8">

@@ -5,7 +5,7 @@ import { API_URL } from '@/config/api'
 // through unchanged. It only rewrites old-style relative backend paths
 // (e.g. '/uploads/xyz.jpg', from before this project moved to Cloudinary),
 // which otherwise resolve against the *frontend's* domain and 404.
-// Local frontend assets (e.g. 'images/products/placeholder.png') are left
+// Local frontend assets (e.g. '/images/products/placeholder.svg') are left
 // alone since they don't start with '/uploads'.
 export function getImageUrl(path) {
   if (!path) return path

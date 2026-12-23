@@ -34,9 +34,9 @@ const ProductsSold = () => {
     }, [])
 
   return (
-    <div className="min-h-screen bg-[#fffdfa]">
+    <div className="market-page">
         <Header cart={{ quantity: 0 }} />
-        <div className="mx-auto max-w-7xl px-4 pt-[110px] pb-16 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 pt-10 pb-16 sm:px-6 lg:px-8">
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#b27035]">Your market</p>
             <h1 className="mt-2 font-display text-4xl leading-none text-[#16352c] sm:text-5xl">Products Sold</h1>
 
@@ -54,7 +54,7 @@ const ProductsSold = () => {
                         >
                             <img
                                 className="mb-3 h-40 w-full rounded-xl object-cover"
-                                src={getImageUrl(product.image) || 'images/products/placeholder.png'}
+                                src={getImageUrl(product.image) || '/images/products/placeholder.svg'}
                                 alt={product.name}
                             />
                             <p className="text-base font-semibold text-stone-900">{product.name}</p>

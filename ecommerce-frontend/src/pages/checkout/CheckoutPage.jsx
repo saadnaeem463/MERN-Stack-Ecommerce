@@ -33,7 +33,7 @@ const CheckoutPage = () => {
   const itemCount = cart?.cartItem?.products?.length || 0
 
   return (
-    <div className="min-h-screen bg-[#fffdfa]">
+    <div className="market-page">
       <div className="fixed top-0 left-0 right-0 z-50 border-b border-stone-200/80 bg-[#fffdfa]/95 backdrop-blur">
         <div className="w-full max-w-[1100px] mx-auto flex items-center justify-between px-6 h-[70px]">
           <a href="/" className="font-display text-2xl tracking-tight text-[#16352c]">

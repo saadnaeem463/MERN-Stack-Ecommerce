@@ -6,7 +6,7 @@ const NotFoundPage = () => {
   const navigate = useNavigate()
 
   return (
-    <div className="min-h-screen bg-[#fffdfa]">
+    <div className="market-page">
       <Header />
       <section className="mx-auto flex min-h-[calc(100vh-150px)] max-w-4xl flex-col items-center justify-center px-5 pb-12 text-center">
         <div className="relative flex h-40 w-40 items-center justify-center rounded-full bg-[#dde4d6] sm:h-48 sm:w-48">

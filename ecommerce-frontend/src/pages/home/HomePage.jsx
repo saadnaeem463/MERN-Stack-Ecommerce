@@ -3,7 +3,7 @@ import { Sidebar } from '../../components/Sidebar'
 import { MarketHero } from '../../components/MarketHero'
 import { useEffect, useState } from 'react'
 import { useSearchParams, Link } from 'react-router'
-import { Filter, PlusCircle, Sparkles } from 'lucide-react'
+import { AlertCircle, Filter, PlusCircle, Sparkles } from 'lucide-react'
 import ProductGrid from './ProductGrid'
 import { fetchProducts, searchProducts } from '@/services/service'
 import { useShop } from '@/context/ShopContext'
@@ -55,7 +55,8 @@ const HomePage = () => {
         setPagination(response.pagination || null)
       } catch (err) {
         if (cancelled) return
-        setError(err.message || 'Failed to load products')
+        console.error('Failed to load marketplace products:', err)
+        setError('Check your connection and try again in a moment.')
         setProducts([])
         setPagination(null)
       } finally {
@@ -81,50 +82,51 @@ const HomePage = () => {
   }
 
   const showHero = page === 1 && activeCategory === 'all' && !query && !minPrice && !maxPrice && !minRating && !inStock && products.length > 0
+  const CatalogHeading = showHero ? 'h2' : 'h1'
 
   return (
-    <div className="min-h-screen w-full bg-[#fffdfa] text-stone-900">
+    <div className="market-page w-full">
       <Header />
       <div className="flex flex-col lg:flex-row">
         <Sidebar />
-        <main className="min-w-0 flex-1 px-4 py-7 sm:px-7 lg:px-10 lg:py-10">
-          <div className="mx-auto max-w-7xl">
+        <main className="min-w-0 flex-1 px-4 py-6 sm:px-7 lg:px-10 lg:py-8">
+          <div className="mx-auto max-w-[88rem]">
             {showHero && <MarketHero product={products[0]} />}
 
-            <section id="catalog" className={showHero ? 'mt-12' : 'mt-0'} aria-labelledby="catalog-heading">
+            <section id="catalog" className={showHero ? 'market-catalog mt-10' : 'market-catalog'} aria-labelledby="catalog-heading">
               <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#b27035]">
-                    {query ? 'Search results' : activeCategory === 'all' ? 'The market hall' : activeCategory}
+                  <p className="market-catalog__eyebrow">
+                    {query ? 'THE SEARCH IS ON' : activeCategory === 'all' ? 'A GOOD PLACE TO START' : `THE ${activeCategory.toUpperCase()} EDIT`}
                   </p>
-                  <h1 id="catalog-heading" className="mt-2 font-display text-4xl leading-none text-[#16352c] sm:text-5xl">
-                    {query ? `Results for "${query}"` : activeCategory === 'all' ? 'Fresh finds for your everyday' : activeCategory}
-                  </h1>
-                  <p className="mt-3 max-w-xl text-sm leading-6 text-stone-500">
-                    A considered mix of useful objects, well made and ready to ship.
+                  <CatalogHeading id="catalog-heading" className="market-catalog__title">
+                    {query ? `Results for “${query}”` : activeCategory === 'all' ? 'Good things, found here.' : `${activeCategory}, with taste.`}
+                  </CatalogHeading>
+                  <p className="market-catalog__description">
+                    Useful, lovely things from independent sellers. Find the piece that feels like yours.
                   </p>
                 </div>
                 {isLoggedIn && !isAdmin && (
                   <Link
                     to="/add-product"
-                    className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#16352c] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#24483c]"
+                    className="market-catalog__sell inline-flex shrink-0 items-center gap-2"
                   >
                     <PlusCircle className="h-4 w-4" /> Sell a piece
                   </Link>
                 )}
               </div>
 
-              <div className="mt-8 flex flex-wrap items-center gap-2" aria-label="Filter collection">
+              <div className="market-category-filter mt-7" aria-label="Filter collection">
                   <button
                     type="button"
                     aria-pressed={activeCategory === 'all'}
                     onClick={() => { setActiveCategory('all'); setPage(1) }}
                     className={
-                      'rounded-full px-4 py-2 text-sm font-semibold transition ' +
-                      (activeCategory === 'all' ? 'bg-[#16352c] text-white' : 'bg-[#eee7dc] text-[#5c554d] hover:bg-[#e3d9c9]')
+                      'market-category-filter__button ' +
+                      (activeCategory === 'all' ? 'is-active' : '')
                     }
                   >
-                    All things
+                    Everything
                   </button>
                   {categories.map((category) => (
                     <button
@@ -133,19 +135,19 @@ const HomePage = () => {
                       aria-pressed={activeCategory === category}
                       onClick={() => { setActiveCategory(category); setPage(1) }}
                       className={
-                        'rounded-full px-4 py-2 text-sm font-semibold transition ' +
-                        (activeCategory === category ? 'bg-[#16352c] text-white' : 'bg-[#eee7dc] text-[#5c554d] hover:bg-[#e3d9c9]')
+                        'market-category-filter__button ' +
+                        (activeCategory === category ? 'is-active' : '')
                       }
                     >
                       {category}
                     </button>
                   ))}
-                  <span className="ml-auto hidden items-center gap-2 text-xs font-medium text-stone-500 sm:flex">
+                  <span className="market-catalog__count ml-auto hidden items-center gap-2 sm:flex">
                     <Filter className="h-3.5 w-3.5" /> {pagination?.totalItems ?? products.length} pieces
                   </span>
               </div>
 
-              <div className="mt-6 grid gap-3 rounded-2xl border border-stone-200 bg-white p-4 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_1fr_auto] xl:items-end">
+              <div className="market-filter-panel mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_1fr_auto] xl:items-end">
                 <label className="grid gap-1.5 text-xs font-semibold text-stone-600" htmlFor="minimum-price">
                   Minimum price
                   <input id="minimum-price" type="number" min="0" step="0.01" value={minPrice} onChange={(event) => { setMinPrice(event.target.value); setPage(1) }} placeholder="$0" className="h-10 rounded-lg border border-stone-200 bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b27035]" />
@@ -193,10 +195,11 @@ const HomePage = () => {
                 </div>
               )}
               {error && (
-                <div className="mt-8 rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center" role="alert">
-                  <p className="font-semibold text-rose-900">We couldn’t load the market.</p>
-                  <p className="mt-1 text-sm text-rose-800">{error}</p>
-                  <button type="button" onClick={() => setRetryKey((key) => key + 1)} className="mt-4 rounded-full bg-[#16352c] px-4 py-2 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b27035] focus-visible:ring-offset-2">
+                <div className="market-error mt-8" role="alert">
+                  <AlertCircle aria-hidden="true" className="mx-auto h-6 w-6" />
+                  <p className="mt-2 font-semibold">We couldn’t load the market.</p>
+                  <p className="mt-1 text-sm">{error}</p>
+                  <button type="button" onClick={() => setRetryKey((key) => key + 1)} className="market-error__retry mt-4">
                     Try again
                   </button>
                 </div>

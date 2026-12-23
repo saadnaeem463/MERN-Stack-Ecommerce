@@ -143,18 +143,18 @@ export default function ProductPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#fffdfa]">
+      <div className="market-page">
         <Header />
-        <div className="mx-auto max-w-6xl px-6 pt-[110px] pb-16 text-center text-stone-400">Loading piece...</div>
+        <div className="mx-auto max-w-6xl px-6 pt-10 pb-16 text-center text-stone-400">Loading piece...</div>
       </div>
     )
   }
 
   if (!product) {
     return (
-      <div className="min-h-screen bg-[#fffdfa]">
+      <div className="market-page">
         <Header />
-        <p className="pt-[110px] text-center text-stone-500">Product not found.</p>
+        <p className="pt-10 text-center text-stone-500">Product not found.</p>
       </div>
     )
   }
@@ -289,10 +289,10 @@ export default function ProductPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#fffdfa]">
+    <div className="market-page">
       <Header />
 
-      <div className="mx-auto max-w-6xl px-4 pt-[110px] pb-16 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-6 lg:px-8">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <nav className="flex items-center gap-2 text-xs text-stone-400">
             <Link to="/" className="hover:text-[#16352c]">Home</Link>

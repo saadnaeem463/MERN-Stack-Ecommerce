@@ -54,11 +54,11 @@ const CategoryPage = () => {
   }
 
   return (
-    <div className="min-h-screen w-full bg-[#fffdfa] text-stone-900">
+    <div className="market-page w-full">
       <Header />
       <div className="flex flex-col lg:flex-row">
         <Sidebar />
-        <main className="min-w-0 flex-1 px-4 py-7 sm:px-7 lg:px-10 lg:py-10">
+        <main className="min-w-0 flex-1 px-4 py-6 sm:px-7 lg:px-10 lg:py-8">
           <div className="mx-auto max-w-7xl">
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#b27035]">Browsing</p>
             <h1 className="mt-2 font-display text-4xl leading-none text-[#16352c] sm:text-5xl">{cat}</h1>
